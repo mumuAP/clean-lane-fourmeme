@@ -1,0 +1,24 @@
+{
+  "name": "clean-lane-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@scopelift/stealth-address-sdk": "1.0.0-beta.5",
+    "@semaphore-protocol/identity": "4.14.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@zk-kit/lean-imt": "2.2.5",
+    "poseidon-lite": "0.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "snarkjs": "0.8.1",
+    "typescript": "7.1.2",
+    "viem": "2.58.14",
+    "vite": "8.4.4"
+  }
+}

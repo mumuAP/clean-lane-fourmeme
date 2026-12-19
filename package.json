@@ -1,0 +1,21 @@
+{
+  "name": "clean-lane",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:zk": "node scripts/build.mjs",
+    "test": "node scripts/test.mjs",
+    "test:fork": "node scripts/fork.mjs",
+    "browser": "node scripts/browser.mjs"
+  },
+  "dependencies": {
+    "@zk-kit/binary-merkle-root.circom": "2.0.0",
+    "@zk-kit/lean-imt.sol": "2.0.1",
+    "circom2": "0.2.23",
+    "circomlib": "2.0.5",
+    "ethers": "6.18.0",
+    "playwright-core": "1.66.1",
+    "poseidon-solidity": "0.0.5",
+    "snarkjs": "0.8.1"
+  }
+}

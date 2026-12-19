@@ -1,0 +1,143 @@
+import { chromium } from "playwright-core";
+import { createServer } from "node:http";
+import fs from "node:fs";
+import assert from "node:assert/strict";
+const live = process.argv.includes("--live"),
+  prefix = "/clean-lane-fourmeme/";
+const server = createServer((req, res) => {
+  const name =
+    new URL(req.url, "http://localhost").pathname.slice(prefix.length) ||
+    "index.html";
+  const file = "web/dist/" + name;
+  if (
+    !req.url.startsWith(prefix) ||
+    name.includes("..") ||
+    !fs.existsSync(file) ||
+    !fs.statSync(file).isFile()
+  ) {
+    res.writeHead(404).end();
+    return;
+  }
+  res.setHeader(
+    "Content-Type",
+    {
+      html: "text/html",
+      css: "text/css",
+      js: "application/javascript",
+      wasm: "application/wasm",
+      json: "application/json",
+      svg: "image/svg+xml",
+    }[name.split(".").pop()] || "application/octet-stream",
+  );
+  fs.createReadStream(file).pipe(res);
+});
+if (!live)
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const url = live
+  ? "https://mumuap.github.io" + prefix
+  : "http://127.0.0.1:" + server.address().port + prefix;
+const browser = await chromium
+  .launch({ channel: "chrome", headless: true })
+  .catch(() => chromium.launch({ channel: "msedge", headless: true }));
+const p = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+p.setDefaultTimeout(60000);
+const errors = [],
+  assets = {};
+p.on("pageerror", (e) => errors.push("page " + e.message.slice(0, 140)));
+p.on("console", (msg) => {
+  if (msg.type() === "error")
+    errors.push("console " + msg.text().slice(0, 140));
+});
+p.on("requestfailed", (req) =>
+  errors.push("request " + req.url().split("/").pop().slice(0, 60)),
+);
+p.on("response", (res) => {
+  const name = res.url().split("/").pop();
+  if (/\.(wasm|zkey)$/.test(name)) assets[name] = res.status();
+  if (res.status() >= 400) errors.push("HTTP " + res.status() + " " + name);
+});
+const click = (name) => p.getByRole("button", { name }).click();
+const see = (text) => p.getByText(text, { exact: false }).first().waitFor();
+const snap = async (name) => {
+  if (!live) await p.screenshot({ path: "screenshots/" + name + ".png" });
+};
+async function open(query = "") {
+  const res = await p.goto(url + query, { waitUntil: "load", timeout: 100000 });
+  console.log(query || "Home", res.status());
+  assert.equal(res.status(), 200);
+  await see("Anti-sniper fees");
+}
+try {
+  await open();
+  await see("6,699");
+  await snap("launch");
+  await click("Generate stealth addresses");
+  await click("Reset with new identity");
+  await click("Try flagged identity");
+  await see("Identity not in clean set");
+  await click("Generate Clean Lane proof");
+  await see("Proof verified");
+  console.log(
+    "Browser fullProve",
+    await p.locator("#proof .row code").nth(1).innerText(),
+  );
+  for (const [label, key] of [
+    ["trader", "trader"],
+    ["amount", "quoteAmount"],
+    ["token", "token"],
+    ["chainId", "chainId"],
+  ]) {
+    await click("Tamper " + label);
+    await see(key + " rejected");
+  }
+  const slider = p.getByRole("slider");
+  for (const [i, rate] of [100, 50, 25, 15, 10, 5, 1].entries()) {
+    await slider.fill(String(i));
+    assert.equal(
+      await p.locator(".numbers strong").first().innerText(),
+      rate + "%",
+    );
+  }
+  await slider.fill("0");
+  await click("Buy 4,000");
+  await see("Exceed cap");
+  await click("Exceed cap");
+  await see("Over cap · standard fee 100%");
+  await p.locator("#proof").evaluate((e) => e.scrollIntoView());
+  await snap("proof");
+  for (const name of ["Clean buyer", "Public auditor", "Chain observer"])
+    await click(name);
+  await click("Simulate graduation");
+  await click("Claim badge");
+  await see("Badge verified");
+  await p.locator("#badge").evaluate((e) => e.scrollIntoView());
+  await snap("badge");
+  await open("?demo=step");
+  await click("Play");
+  await click("Pause");
+  for (let i = 2; i <= 6; i++) {
+    await click("Next");
+    await see(i + " / 6");
+    if (i === 3) await see("Proof verified");
+    if (i === 5) await see("Exceed cap");
+    if (i === 6) await see("Badge verified");
+  }
+  await p.getByRole("button", { name: "Reset", exact: true }).click();
+  await see("1 / 6");
+  await p.setViewportSize({ width: 390, height: 844 });
+  await open();
+  await click("Generate identity");
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await snap("mobile");
+  assert(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  assert.equal(Object.keys(assets).length, 4);
+  assert(Object.values(assets).every((x) => x === 200));
+  assert.equal(errors.length, 0);
+  console.log("All interactions passed");
+} finally {
+  console.log(assets, errors);
+  await browser.close();
+  server.close();
+}

@@ -1,0 +1,42 @@
+{
+  "cleanLane": {
+    "constraints": 6699,
+    "files": [
+      {
+        "file": "cleanLane.wasm",
+        "bytes": 1854185,
+        "sha256": "00ca9b4bb194df53436306a8373fa9ffe3873642f145fc2d8b0902ac990393e0"
+      },
+      {
+        "file": "cleanLane_final.zkey",
+        "bytes": 3874500,
+        "sha256": "e0220222120f08b59739a9f7a5556e58dc071a16d3d57593b6e30fb6574eafd6"
+      },
+      {
+        "file": "verification_key.json",
+        "bytes": 4024,
+        "sha256": "64ee898a496e9f0102a58bfce7e9e16ddbc62f1698aa039e182a000b7d138974"
+      }
+    ]
+  },
+  "cleanLaneBadge": {
+    "constraints": 6158,
+    "files": [
+      {
+        "file": "cleanLaneBadge.wasm",
+        "bytes": 1802848,
+        "sha256": "e41ba1cbfafbc0e2476dab9cc41802d80f5472ea3d0ce6212e2b2253895fe2be"
+      },
+      {
+        "file": "cleanLaneBadge_final.zkey",
+        "bytes": 3599608,
+        "sha256": "b7637089a33e0d27b47a2d46579055933728c6298e2bbea928262a9428ad39aa"
+      },
+      {
+        "file": "badge_verification_key.json",
+        "bytes": 3843,
+        "sha256": "b4b9d63348e5f54e27da56c9dccdf2d80aaa68bcdac0bc715c7f7a1bddde6045"
+      }
+    ]
+  }
+}

@@ -27,7 +27,7 @@ The author's track survey counted roughly nine sealed-bid or commit-reveal entri
 - [Repository](https://github.com/mumuAP/clean-lane-fourmeme)
 - [Website](https://mumuap.github.io/clean-lane-fourmeme/)
 - [X POST LINK]
-- [VIDEO LINK]
+- [Demo video](https://mumuap.github.io/clean-lane-fourmeme/demo.mp4)
 
 ## X draft
 

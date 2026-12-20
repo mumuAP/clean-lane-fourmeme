@@ -64,7 +64,7 @@ The browser smoke test starts a loopback server and uses installed Chrome or Edg
 
 ## Deployment
 
-This release was published directly from the tested web/dist build. The inactive workflow template in docs/deploy.yml.example installs the web lockfile, checks TypeScript, builds with Vite and publishes web/dist including .nojekyll to gh-pages. Pages serves that branch at its root. Use npm run browser -- --live for the production check.
+The main branch workflow installs the web lockfile, checks TypeScript, builds with Vite and publishes web/dist including .nojekyll to gh-pages. Pages serves that branch at its root. Use npm run browser -- --live for the production check.
 
 ## Prior Work & Differentiation
 
@@ -83,4 +83,5 @@ Built with AI assistance (OpenAI Codex). Independent hackathon entry, not affili
 | OpenFour interfaces, bundled dependencies and other credits | [Notices](THIRD_PARTY_LICENSES.md) |
 
 [Video script](docs/VIDEO_SCRIPT.md) · [Draft submission](docs/SUBMISSION_COPY.md)
+
 

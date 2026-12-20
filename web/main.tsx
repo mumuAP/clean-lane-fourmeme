@@ -301,12 +301,22 @@ function App() {
       100,
     );
   }
+  // Include proving time in the narration. Never move on before verification.
+  const elapsed = useRef(0);
   useEffect(() => {
-    if (!playing || busy) return;
+    elapsed.current = 0;
+  }, [step]);
+  useEffect(() => {
+    if (!playing) return;
+    const started = performance.now();
+    const saveTime = () => { elapsed.current += performance.now() - started; };
+    if (busy) return saveTime;
+    const duration = [0, 20000, 22000, 28000, 28000, 23000, 29000][step];
+    const remaining = Math.max(step === 6 ? 10000 : 5000, duration - elapsed.current);
     const timer = setTimeout(() => {
       if (step < 6) next();
       else play(false);
-    }, [0, 20000, 22000, 28000, 28000, 23000, 29000][step]);
+    }, remaining);
     const interval = setInterval(
       () => {
         if (step === 4) setBlock((i) => Math.min(i + 1, 6));
@@ -321,10 +331,11 @@ function App() {
               document
                 .getElementById("integration")
                 ?.scrollIntoView({ behavior: "smooth" }),
-            19000,
+            Math.max(5000, remaining - 10000),
           )
         : 0;
     return () => {
+      saveTime();
       clearTimeout(timer);
       clearInterval(interval);
       clearTimeout(scroll);

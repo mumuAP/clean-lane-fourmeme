@@ -40,3 +40,4 @@ TypeScript and Vite production build passed. Vite emitted a large bundle warning
 ## Live Pages check
 
 The published build on [GitHub Pages](https://mumuap.github.io/clean-lane-fourmeme/) passed the same Playwright interaction suite. Home and ?demo=step returned HTTP 200. cleanLane.wasm, cleanLane_final.zkey, cleanLaneBadge.wasm and cleanLaneBadge_final.zkey each returned HTTP 200. Console errors, page exceptions, failed requests and HTTP errors were all zero. The first buy fullProve measured 10,449 ms including network transfer. Use the measured time on screen for each run.
+The final local tour includes proof generation inside the narration window. Run npm run browser -- --auto --no-snap to repeat the full UI suite and timed playback. Playback 150 s in the local run. Each step waits for any active proof.

@@ -59,7 +59,7 @@ p.on("response", (res) => {
 const click = (name) => p.getByRole("button", { name }).click();
 const see = (text) => p.getByText(text, { exact: false }).first().waitFor();
 const snap = async (name) => {
-  if (!live) await p.screenshot({ path: "screenshots/" + name + ".png" });
+  if (!live && !process.argv.includes("--no-snap")) await p.screenshot({ path: "screenshots/" + name + ".png" });
 };
 async function open(query = "") {
   const res = await p.goto(url + query, { waitUntil: "load", timeout: 100000 });
@@ -132,6 +132,18 @@ try {
   assert(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
+  if (process.argv.includes("--auto")) {
+    await p.setViewportSize({ width: 1440, height: 960 });
+    await open("?demo=auto");
+    const start = Date.now();
+    for (let i = 1; i <= 6; i++) {
+      await p.getByText(i + " / 6", { exact: true }).waitFor();
+      console.log("Step", i, Math.round((Date.now() - start) / 1000), "s");
+    }
+    await see("Badge verified");
+    await p.getByRole("button", { name: "Play", exact: true }).waitFor();
+    console.log("Playback", Math.round((Date.now() - start) / 1000), "s");
+  }
   assert.equal(Object.keys(assets).length, 4);
   assert(Object.values(assets).every((x) => x === 200));
   assert.equal(errors.length, 0);

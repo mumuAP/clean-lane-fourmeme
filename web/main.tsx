@@ -177,9 +177,9 @@ async function simulateAttack(i: number): Promise<Attack> {
     const included = clean.indexOf(id.commitment) >= 0,
       excluded = rotated.indexOf(id.commitment) < 0;
     return {
-      title: "Curator removed a member",
+      title: "The buyer can still trade",
       details:
-        "The association set provider (ASP) removed the buyer from a new tree. No membership path is available. The public route remains open under ordinary trade rules.",
+        "The curator removed the buyer from the clean set. The buyer can still submit an order without a proof and pay the public fee, or wait for a lower fee. Normal trading limits still apply.",
       blocked: included && excluded,
       evidence:
         "Member index " +
@@ -281,7 +281,11 @@ function AttackLab() {
           {report ? (
             <>
               <small>
-                {report.blocked ? "DISCOUNT DENIED" : "UNEXPECTED RESULT"}
+                {!report.blocked
+                  ? "UNEXPECTED RESULT"
+                  : which === 3
+                    ? "DISCOUNT UNAVAILABLE · PUBLIC ROUTE OPEN"
+                    : "DISCOUNT DENIED"}
               </small>
               <h3>{report.title}</h3>
               <p>{report.details}</p>

@@ -128,11 +128,13 @@ try {
           "One identity",
           "Copied proof",
           "Root outside",
-          "Curator removed",
+          "The buyer can still trade",
         ][i],
       })
       .waitFor();
-    await see("DISCOUNT DENIED");
+    await see(
+      i === 3 ? "DISCOUNT UNAVAILABLE · PUBLIC ROUTE OPEN" : "DISCOUNT DENIED",
+    );
     assert.equal(await p.locator("#attacks em").innerText(), "100% fee");
     console.log("Attack", i + 1, "checked");
   }
@@ -142,7 +144,30 @@ try {
     assert.equal(await p.locator("#evidence a").count(), 0);
   } else {
     await see("VERIFIED SNAPSHOT");
-    assert.equal(await p.locator('#evidence a[href*="/tx/"]').count(), 3);
+    const panel = p.locator("#evidence");
+    const links = await panel
+      .locator("a")
+      .evaluateAll((els) => els.map((a) => a.href));
+    const expected = [];
+    for (const name of [
+      "CleanLaneVerifier",
+      "CleanLaneBadgeVerifier",
+      "CleanLaneTradeModule",
+      "CleanLaneCustomData",
+    ]) {
+      const { address } = evidence.contracts[name];
+      await panel.getByText(address, { exact: false }).waitFor();
+      expected.push("https://testnet.bscscan.com/address/" + address);
+      expected.push("https://sourcify.dev/server/v2/contract/97/" + address);
+    }
+    for (const tx of evidence.transactions)
+      expected.push("https://testnet.bscscan.com/tx/" + tx);
+    assert.equal(expected.length, 11);
+    assert.deepEqual(links.sort(), expected.sort());
+    console.log(
+      "Verified all 4 address links, 4 Sourcify links and 3 decision links",
+    );
+    if (!live) await panel.screenshot({ path: "tools/lab/live-evidence.png" });
   }
   await p.locator("#attacks").evaluate((e) => e.scrollIntoView());
   if (!live) await p.screenshot({ path: "tools/lab/panels.png" });

@@ -4,6 +4,20 @@
 
 [Launch demo](https://mumuap.github.io/clean-lane-fourmeme/) · [Demo video](https://mumuap.github.io/clean-lane-fourmeme/demo.mp4) · [Guided tour](https://mumuap.github.io/clean-lane-fourmeme/?demo=step) · [Threat model](docs/THREAT_MODEL.md) · [Test evidence](docs/TEST_RESULTS.md)
 
+## BSC Testnet · chain 97
+
+**Four contracts verified, three successful decisions.** Run `npm ci` and `npm run verify:live` from the repository root to check bytecode, source matches and receipts without a wallet. The [independent lab](docs/TESTNET.md) evaluates fees at offset zero without settling a trade. Only the local fork runs the official OpenFour Core buy path. No official registration took place.
+
+| Contract or decision | Public evidence |
+|---|---|
+| CleanLaneVerifier | [`0xB6E8d094C24828C75908dC96f42A864FE3eb05df`](https://testnet.bscscan.com/address/0xB6E8d094C24828C75908dC96f42A864FE3eb05df) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0xB6E8d094C24828C75908dC96f42A864FE3eb05df) |
+| CleanLaneBadgeVerifier | [`0xE93c749918B2117c22A005353f2CDC150cF3d080`](https://testnet.bscscan.com/address/0xE93c749918B2117c22A005353f2CDC150cF3d080) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0xE93c749918B2117c22A005353f2CDC150cF3d080) |
+| CleanLaneTradeModule | [`0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A`](https://testnet.bscscan.com/address/0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A) |
+| CleanLaneCustomData | [`0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198`](https://testnet.bscscan.com/address/0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198) |
+| Eligible member · 1% | [`0x1f43fc9cb7cfe6081c962d28df59facb03122d155746315c3bd2dc652802d3e3`](https://testnet.bscscan.com/tx/0x1f43fc9cb7cfe6081c962d28df59facb03122d155746315c3bd2dc652802d3e3) |
+| New wallet over quota · 100% | [`0xf9263e2960ac785359a5d327928bf6dee97a0775bed057004005e1652ee505d9`](https://testnet.bscscan.com/tx/0xf9263e2960ac785359a5d327928bf6dee97a0775bed057004005e1652ee505d9) |
+| Expired root · 100% | [`0x001b6b24885c68a828f9c85a94e5653451a864f019a294887f23bbc6fb4df200`](https://testnet.bscscan.com/tx/0x001b6b24885c68a828f9c85a94e5653451a864f019a294887f23bbc6fb4df200) |
+
 ## Four.meme judging guide
 
 The [partner rubric](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) lists provisional weights. The demo and video above cover the published version. Run this branch locally to try the new panels.
@@ -40,8 +54,15 @@ This synthetic example makes no legal eligibility or securities claim. It does n
 | Layer | Evidence and boundary |
 |---|---|
 | Browser | Semaphore identity, two depth-20 Groth16 circuits, snarkjs fullProve and verify, fresh ScopeLift ERC-5564 addresses and recipient checks. Private inputs stay in memory. |
-| Independent chain 97 lab | **Pending public deployment.** Use `npm run rehearse:97` for a local run and `npm run verify:live` for a read-only check. See [evidence scope](docs/TESTNET.md) and [current manifest](web/public/testnet.json). |
-| Local fork | Forge runs the official testnet bytecode at the original addresses. Local-only owners authorize modules, signer and fee limit. No public deployment or transaction. |
+| Independent chain 97 lab | [Verified snapshot](web/public/testnet.json) · One operator relayed three proof-bound traders. The lab recorded fee decisions without transferring tokens. Recheck with `npm run verify:live`. |
+| CleanLaneVerifier | [`0xB6E8d094C24828C75908dC96f42A864FE3eb05df`](https://testnet.bscscan.com/address/0xB6E8d094C24828C75908dC96f42A864FE3eb05df) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0xB6E8d094C24828C75908dC96f42A864FE3eb05df) |
+| CleanLaneBadgeVerifier | [`0xE93c749918B2117c22A005353f2CDC150cF3d080`](https://testnet.bscscan.com/address/0xE93c749918B2117c22A005353f2CDC150cF3d080) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0xE93c749918B2117c22A005353f2CDC150cF3d080) |
+| CleanLaneTradeModule | [`0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A`](https://testnet.bscscan.com/address/0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A) |
+| CleanLaneCustomData | [`0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198`](https://testnet.bscscan.com/address/0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198) |
+| Eligible member · 1% | [`0x1f43fc9cb7cfe6081c962d28df59facb03122d155746315c3bd2dc652802d3e3`](https://testnet.bscscan.com/tx/0x1f43fc9cb7cfe6081c962d28df59facb03122d155746315c3bd2dc652802d3e3) |
+| New wallet over quota · 100% | [`0xf9263e2960ac785359a5d327928bf6dee97a0775bed057004005e1652ee505d9`](https://testnet.bscscan.com/tx/0xf9263e2960ac785359a5d327928bf6dee97a0775bed057004005e1652ee505d9) |
+| Expired root · 100% | [`0x001b6b24885c68a828f9c85a94e5653451a864f019a294887f23bbc6fb4df200`](https://testnet.bscscan.com/tx/0x001b6b24885c68a828f9c85a94e5653451a864f019a294887f23bbc6fb4df200) |
+| Local fork | Forge runs the official testnet bytecode at the original addresses. Local-only owners authorize modules, signer and fee limit. The fork itself publishes no transactions. |
 | Simulation | Synthetic identities, exclusion labels, token identifier, quotes, accounting, graduation and badge ledger. No wallet, persistent database, relay, token purchase or Announcer call. |
 
 ## OpenFour integration
@@ -85,7 +106,7 @@ The browser smoke test starts a loopback server and uses installed Chrome or Edg
 
 ## Deployment
 
-The main branch workflow installs the web lockfile, checks TypeScript, builds with Vite and publishes web/dist including .nojekyll to gh-pages. Pages serves that branch at its root. Use npm run browser -- --live for the production check.
+The main branch workflow installs the web lockfile, checks TypeScript, builds with Vite and publishes web/dist including .nojekyll to gh-pages. Pages serves that branch at its root. The published site still runs the earlier version. Use `npm run browser -- --no-snap` for this branch.
 
 ## Prior Work & Differentiation
 

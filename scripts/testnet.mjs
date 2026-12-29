@@ -274,6 +274,17 @@ async function run() {
     );
     return;
   }
+  await publishEvidence(compiled, e);
+}
+
+// Verification can be retried without loading a signer or sending transactions.
+async function retryVerification() {
+  const e = JSON.parse(fs.readFileSync("tools/lab/testnet-journal.json"));
+  provider = await connect97();
+  await verifyReceipts(provider, e);
+  await publishEvidence(build(), e);
+}
+async function publishEvidence(compiled, e) {
   for (const name of coreNames)
     await submit(name, compiled[name], e.contracts[name]);
   await verifySourcify(e);
@@ -296,7 +307,8 @@ async function run() {
   );
 }
 try {
-  await run();
+  if (process.argv.includes("--verify-only")) await retryVerification();
+  else await run();
 } catch (e) {
   // Do not log RPC payloads or signed transaction bodies.
   console.error(

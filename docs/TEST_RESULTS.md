@@ -1,6 +1,29 @@
 # Verification record
 
-## Testnet preset lab · December 29, 2026
+## Independent deployment · December 29, 2026
+
+**PASS on chain 97.** [Addresses, source checks and transaction links](TESTNET.md) · [machine-readable snapshot](../web/public/testnet.json). Six contracts were deployed in blocks 151264462–151264514 and configured in block 151264541. All ten receipts succeeded. Gas used totaled 11,905,376. Fees totaled 0.0011905376 tBNB.
+
+| Block | Independent decision | Receipt | Total fee rate | Discounted tokens so far |
+|---|---|---|---:|---:|
+| 151264552 | Eligible, 6,000 | [Success](https://testnet.bscscan.com/tx/0x1f43fc9cb7cfe6081c962d28df59facb03122d155746315c3bd2dc652802d3e3) | 1% | 6,000 |
+| 151264561 | New wallet, 4,000 requested with 3,000 left | [Success](https://testnet.bscscan.com/tx/0xf9263e2960ac785359a5d327928bf6dee97a0775bed057004005e1652ee505d9) | 100% | 6,000 |
+| 151264567 | One token, expired root | [Success](https://testnet.bscscan.com/tx/0x001b6b24885c68a828f9c85a94e5653451a864f019a294887f23bbc6fb4df200) | 100% | 6,000 |
+
+One operator relayed three distinct proof-bound traders. The lab recorded fee decisions without settlement. PublicNode and the BNB Chain testnet RPC agreed on the receipts and events. BscScan blocked automated page checks. The browser test matched the links to the verified snapshot.
+
+Sourcify initially rejected the Trade module when given only the files referenced by its metadata. Restoring the full compiler input reproduced the deployed bytecode. Verification resumed without a second deployment. All four core contracts and both supporting contracts returned `exact_match` for creation and runtime.
+
+| Command | Final check |
+|---|---|
+| `npm test` | 9 JavaScript checks and 31 Solidity tests passed. All three fuzz tests ran 256 cases each. |
+| `npm run test:fork` | Passed at blocks 151264234 and 151265626. Official Core ran only on the local fork with owner impersonation and a higher fee ceiling. |
+| `npm run rehearse:97` | All three local decisions matched. Reordered receipts failed as expected. |
+| `npm --prefix web run build` | TypeScript and Vite passed with a bundle size warning. |
+| `npm run browser -- --no-snap` | Desktop and mobile passed, including the four attack cases, the false-ban public route message, four addresses, four Sourcify links and three decision links. |
+| `npm run verify:live` | PASS at block 151265791. Four core exact matches, three successful decisions and no official Core registration. |
+
+## Before deployment · December 29, 2026
 
 Local branch `feat/testnet-preset-lab` started from main at `2cc9c30`. Baseline checks passed for nine JavaScript checks, 18 Solidity units and the web build. The baseline Forge command skipped the fork without an RPC. The final full suite below includes it.
 
@@ -12,7 +35,7 @@ Local branch `feat/testnet-preset-lab` started from main at `2cc9c30`. Baseline 
 | `npm run rehearse:97` | Local Anvil deployed six contracts, configured the lab and recorded three decisions at 1%, 100% and 100%. Reordered receipts were rejected. The linked PoseidonT3 runtime was 16,458 bytes. |
 | `npm --prefix web run build` | TypeScript and Vite passed. The main bundle exceeds the default size warning threshold. |
 | `npm run browser -- --no-snap` | Desktop and mobile checks passed. The 4STOCK proof, four attack scenarios, badge, six-step tour and pending panel worked. Both WASM files and both proving keys returned HTTP 200. No browser errors. |
-| `npm run verify:live` | **PENDING** at chain 97 block 151191366. No public contracts, exact matches or decision receipts recorded. The independent lab and official fork have [different scopes](TESTNET.md). |
+| `npm run verify:live` | Before funding, the command returned PENDING at chain 97 block 151191366. No public contracts, exact matches or decision receipts recorded. The independent lab and official fork have [different scopes](TESTNET.md). |
 
 ## Historical checks on the published version
 

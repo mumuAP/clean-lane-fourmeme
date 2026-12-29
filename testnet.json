@@ -1,0 +1,44 @@
+{
+  "chainId": 97,
+  "status": "verified",
+  "contracts": {
+    "PoseidonT3": {
+      "address": "0xa78Ac7024691ABA1c612d3c27a538C203590AC22",
+      "tx": "0xaa5d58d87e8f1ecd1ecd75571d0e1924830dc805d2d2321c51faa4aabe772770",
+      "codeHash": "0x417a4e0de1d77f132012d8358c83a8258a88005ac84b0ec17242d48ef55aab6e"
+    },
+    "IndependentLaneLab": {
+      "address": "0x938eC48d96cc39792C6A5C838F57c76C1b9098a0",
+      "tx": "0xbb40b99f8fa05baa80154f6e92f59bf2bc63b597a3b38fe3b090389dcb4cdcf4",
+      "codeHash": "0x3531b38543d2f1f93a0d81d2c6896d39858ed4103415d8c9e8245bb5037415cb"
+    },
+    "CleanLaneVerifier": {
+      "address": "0xB6E8d094C24828C75908dC96f42A864FE3eb05df",
+      "tx": "0x5bae8373c249e616b90059c93c196bc363707a3f325c5b12924aacffd5b3d6af",
+      "codeHash": "0x62418c16d98fe6c209436d4e976c0e8b74c34205376bef8b1ba7cbe948738857"
+    },
+    "CleanLaneBadgeVerifier": {
+      "address": "0xE93c749918B2117c22A005353f2CDC150cF3d080",
+      "tx": "0x2fd58aa6a659fb0ab9134f7095f097b562a5c86a1ea4b6989b82aac512ce4c10",
+      "codeHash": "0x93231bb44a2eddf79f2aeebf58af99dcf0faf08f8eb7ef00252d21973e066319"
+    },
+    "CleanLaneTradeModule": {
+      "address": "0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A",
+      "tx": "0xfacba56dfa81d63ce95c35ff21e245bb5487d1d7be868cebb369d46fbe21f3eb",
+      "codeHash": "0x06b98a044a330197f5f1b610c0119697733559c0ad507d32585f3b3b4e04132f"
+    },
+    "CleanLaneCustomData": {
+      "address": "0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198",
+      "tx": "0xf4900af482d9a01aa3af6bcf2ee2739b7afcc8875256b81b187d2bdf002c00ee",
+      "codeHash": "0xe51e6f5afdafcecfcd7800fd48a5b54a4e3e6d54bd3b2d95fbafc559b3ce2dde"
+    }
+  },
+  "operator": "0xb4710385ddc0205848712b3eA7a23Ad93E508f47",
+  "transactions": [
+    "0x1f43fc9cb7cfe6081c962d28df59facb03122d155746315c3bd2dc652802d3e3",
+    "0xf9263e2960ac785359a5d327928bf6dee97a0775bed057004005e1652ee505d9",
+    "0x001b6b24885c68a828f9c85a94e5653451a864f019a294887f23bbc6fb4df200"
+  ],
+  "configure": "0x7df208bcd0474c945ab7769873d16b18f83612b4f2bd6d9843c902fb5438f227",
+  "checkedAt": "2026-12-29T07:56:28.734Z"
+}

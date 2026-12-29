@@ -4,6 +4,18 @@
 
 [Launch demo](https://mumuap.github.io/clean-lane-fourmeme/) · [Demo video](https://mumuap.github.io/clean-lane-fourmeme/demo.mp4) · [Guided tour](https://mumuap.github.io/clean-lane-fourmeme/?demo=step) · [Threat model](docs/THREAT_MODEL.md) · [Test evidence](docs/TEST_RESULTS.md)
 
+## Four.meme judging guide
+
+The [partner rubric](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) lists provisional weights. The demo and video above cover the published version. Run this branch locally to try the new panels.
+
+| Criterion | Weight | Where to check |
+|---|---:|---|
+| Privacy & threat model | 30% | [ASP governance, false bans and fallback](docs/THREAT_MODEL.md#asp-governance--anti-censorship) and [proof inputs](circuits/cleanLane.circom) |
+| Ecosystem fit | 25% | [Six-slot validator](contracts/src/CleanLanePresetValidator.sol) and [OpenFour fork](contracts/test/CleanLaneOpenFourFork.t.sol) |
+| Innovation | 20% | [Shared quota across wallets](contracts/src/CleanLaneCustomData.sol) and [4STOCK use case](#stock-meme-4stock-compliant-early-access) |
+| Execution | 15% | [Reproducible checks](docs/TEST_RESULTS.md) and [independent evidence checks](scripts/evidence.mjs) |
+| UX | 10% | [Attack & Cheating Lab](web/main.tsx) and [desktop and mobile walkthrough](scripts/browser.mjs) |
+
 A launch surcharge catches a regular buyer alongside a bot. Clean Lane lets buyers prove that a curator included their identity, without naming the member. Each trade reveals a token-scoped identifier. Moving to another wallet cannot reset the discount quota.
 
 ![Interactive launch fee simulator](screenshots/launch.png)
@@ -15,11 +27,20 @@ A launch surcharge catches a regular buyer alongside a bot. Clean Lane lets buye
 3. Use B for the remaining 4,000 tokens. Try C above the cap. Compare what a copy-bot and auditor see.
 4. Simulate graduation, claim the badge, then expand the testnet addresses. Use Play in the guided tour for a longer walkthrough.
 
+## Stock Meme (4STOCK) Compliant Early Access
+
+A fund or a large private holder wants early access without advertising its main wallet. If observers recognize that wallet, they can follow the order and inspect its other holdings. The launch team also wants to screen out known insiders and related wallets.
+
+Choose **Try 4STOCK** and generate a proof. The buyer uses a fresh address and proves that a curator included a commitment in the clean set. A public identifier ties discounted buys for this token to one quota. In **Attack & Cheating Lab**, try switching wallets, editing the trader, replacing the root or removing the member. Each case shows why the discount fails and what the public route would cost at launch.
+
+This synthetic example makes no legal eligibility or securities claim. It does not create a live subscription or register a preset with Four.meme. Funding patterns, order sizes and timing can still reveal a buyer.
+
 ## What is real vs simulated
 
 | Layer | Evidence and boundary |
 |---|---|
 | Browser | Semaphore identity, two depth-20 Groth16 circuits, snarkjs fullProve and verify, fresh ScopeLift ERC-5564 addresses and recipient checks. Private inputs stay in memory. |
+| Independent chain 97 lab | **Pending public deployment.** Use `npm run rehearse:97` for a local run and `npm run verify:live` for a read-only check. See [evidence scope](docs/TESTNET.md) and [current manifest](web/public/testnet.json). |
 | Local fork | Forge runs the official testnet bytecode at the original addresses. Local-only owners authorize modules, signer and fee limit. No public deployment or transaction. |
 | Simulation | Synthetic identities, exclusion labels, token identifier, quotes, accounting, graduation and badge ledger. No wallet, persistent database, relay, token purchase or Announcer call. |
 
@@ -27,7 +48,7 @@ A launch surcharge catches a regular buyer alongside a bot. Clean Lane lets buye
 
 We copied the Bonding V1 preset on a direct BSC Testnet fork and replaced Trade (slot 3) and CustomData (slot 5). Core anti-sniper is disabled. On buys the module subtracts both base components (50 + 50 bps here) from the target, floored at zero. The unproven totals are **100%, 50%, 25%, 15%, 10%, 5%, 1%** across offsets 0 through 6+. A valid in-cap proof removes the FeeTier. Malformed and over-cap proofs fall back to the normal wall. Sells have no surcharge.
 
-The fork owner raised FeeRouter maxTaxBps from **1,000 to 10,000**. The first four rungs exceed the original ceiling. This module-level reproduction uses the target mainnet schedule from the design brief. The testnet native ladder is stretched. The separate burn-style recipient receives the surcharge outside vault.antiSniperQuoteAccrued(). A production launch needs an approved limit, validated preset, audited treasury and explicit burn or redistribution rules.
+[PresetValidator](contracts/test/PresetValidator.t.sol) checks all six slots and the effective fee limits at creation. The original ceiling fails that check. Only the official owner can authorize new modules on the public network. The fork owner raised FeeRouter maxTaxBps from **1,000 to 10,000**. The first four rungs exceed the original ceiling. This module-level reproduction uses the target mainnet schedule from the design brief. The testnet native ladder is stretched. The separate burn-style recipient receives the surcharge outside vault.antiSniperQuoteAccrued(). A production launch needs an approved limit, approved preset, audited treasury and explicit burn or redistribution rules.
 
 | Testnet source | Address |
 |---|---|

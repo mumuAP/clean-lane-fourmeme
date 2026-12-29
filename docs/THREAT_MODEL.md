@@ -28,11 +28,24 @@ Protect the secret scalar, membership path, spending and viewing keys, integrity
 
 The UI intentionally labels the local member and displays both identifiers together. Do not share a private session screen. The simulated peer set is synthetic. The fork badge test has one member. A credible anonymity set needs many independent eligible buyers.
 
+## ASP Governance & Anti-Censorship
+
+**Current implementation.** A single association set provider (ASP) acting as curator can rotate the clean-set root immediately. Each update emits a revision. A root remains admissible while the difference between the current revision and its last publication is less than the configured history (1 to 32). Rapid rotations can evict honest buyers. Republishing an old root can restore excluded credentials. The badge unlock delay has no effect on root activation.
+
+**Proposed controls for production.** These controls require a separate governance contract and an operating process.
+
+1. Have five independent signers representing screeners, launch operators and user advocates. Require three approvals for each version. Publish the candidate root, commitment list, policy version, aggregate changes and a content hash. Keep personal screening records off-chain. Anyone can rebuild the tree and challenge discrepancies.
+2. Queue an approved update for 48 hours. Allow one pending update per launch. Keep the existing root active until the delay expires. Allow three signers to cancel a disputed version. A correction must restart the delay. Publish the initial set before the launch so buyers can check inclusion in advance.
+3. Accept private appeals during the delay and after activation. A buyer proves control of the affected commitment with a fresh challenge, without sending a secret or publishing a main wallet. Two reviewers independent of the original decision should respond within 24 hours. Publish a redacted outcome and put any corrected root through the same quorum. Unresolved cases can miss the early window.
+4. Monitor stalled updates, small sets, unusual exclusions and repeated roots. A quorum can collude, and delayed activation keeps some revoked credentials eligible. Neither the process nor a proof guarantees a fair list.
+
+**Worst case.** If the ASP withholds a path or falsely excludes a buyer, the buyer may omit the proof and use the ordinary public route. A stale or invalid proof also loses the discount. Show the total fee and obtain a buyer-defined payment ceiling before submission. At offset zero the modeled fee can reach 100% of the quote. Waiting for a lower tier is an option. The module leaves trading open, but liquidity, Core rules, slippage and network availability can still prevent execution.
+
 ## Integration assumptions
 
 This developer-controlled local fork uses the official testnet addresses. There is no official Hub deployment. The owner increased maxTaxBps from 1,000 to 10,000. The target ladder follows the supplied mainnet policy while native testnet timing differs. Module fees bypass vault.antiSniperQuoteAccrued(). No native migration buyback is funded by them.
 
-The tested preset uses the global fee configuration. A preset override or changed base can alter the economic outcome. Confirm the effective configuration and avoid double charging before adoption. The cap limits discounted purchases only. Unproven trades remain possible. No slippage protection is provided by a proof alone.
+The [validator](../contracts/src/CleanLanePresetValidator.sol) rejects the original 1,000 bps ceiling and active preset overrides at creation. It cannot freeze later configuration changes. The tested preset uses the global fee configuration. A preset override or changed base can alter the economic outcome. Confirm the effective configuration and avoid double charging before adoption. The cap limits discounted purchases only. Unproven trades remain possible. No slippage protection is provided by a proof alone.
 
 The Groth16 setup has a single development contributor per circuit. Compromised setup randomness can invalidate soundness. Production needs a reviewed multi-party ceremony, audits, authenticated set distribution, independent screening oversight, rate-limited root updates, user fee ceilings and badge-set size safeguards.
 

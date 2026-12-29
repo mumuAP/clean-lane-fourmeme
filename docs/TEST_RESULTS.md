@@ -1,8 +1,24 @@
 # Verification record
 
+## Testnet preset lab · December 29, 2026
+
+Local branch `feat/testnet-preset-lab` started from main at `2cc9c30`. Baseline checks passed for nine JavaScript checks, 18 Solidity units and the web build. The baseline Forge command skipped the fork without an RPC. The final full suite below includes it.
+
+| Check | Observed result |
+|---|---|
+| `npm test` | 9 JavaScript checks and 31 Solidity unit tests passed. The excluded witness intentionally triggers a circuit assertion. All three existing fuzz tests ran 256 cases each. |
+| `forge test --ffi -vv` from contracts with LANE_RPC set to a BSC Testnet endpoint | 32 passed, 0 failed, 0 skipped. Includes 18 original units, 9 [validator tests](../contracts/test/PresetValidator.t.sol), 4 [independent lab tests](../contracts/test/IndependentLaneLab.t.sol) and 1 local fork. |
+| `npm run test:fork` | Passed at block 151113838. The full Forge rerun also passed at 151191195. Local administrators changed maxTaxBps from 1,000 to 10,000. The measured unproven ladder was 100%, 50%, 25%, 15%, 10%, 5%, 1%. A and B paid 1%, C paid 100% and the badge claim succeeded. |
+| `npm run rehearse:97` | Local Anvil deployed six contracts, configured the lab and recorded three decisions at 1%, 100% and 100%. Reordered receipts were rejected. The linked PoseidonT3 runtime was 16,458 bytes. |
+| `npm --prefix web run build` | TypeScript and Vite passed. The main bundle exceeds the default size warning threshold. |
+| `npm run browser -- --no-snap` | Desktop and mobile checks passed. The 4STOCK proof, four attack scenarios, badge, six-step tour and pending panel worked. Both WASM files and both proving keys returned HTTP 200. No browser errors. |
+| `npm run verify:live` | **PENDING** at chain 97 block 151191366. No public contracts, exact matches or decision receipts recorded. The independent lab and official fork have [different scopes](TESTNET.md). |
+
+## Historical checks on the published version
+
 Local checks on Windows build 26300, December 19–20, 2026. Node 24.16.0, npm 11.13.0, Circom 2.2.3 via circom2 0.2.23, snarkjs 0.8.1, Foundry 1.7.1, Solidity 0.8.24 via IR.
 
-## npm run build:zk
+### npm run build:zk
 
 Both R1CS files compiled with --O2. snarkjs zkey verify returned ZKey Ok! for both. The Hermez power-14 input matched its published BLAKE2b-512 digest. [Artifact inventory](../web/public/zk/metadata.json).
 
@@ -11,13 +27,13 @@ Both R1CS files compiled with --O2. snarkjs zkey verify returned ZKey Ok! for bo
 | cleanLane | 6,699 | 1,854,185 | 3,874,500 |
 | cleanLaneBadge | 6,158 | 1,802,848 | 3,599,608 |
 
-## npm test
+### npm test
 
 9 of 9 Node check groups passed. Recipient checks, identity commitment, LeanIMT path, excluded witness rejection, three buy proofs with every input altered separately, badge proof with input alterations, and domain separation. The witness calculator prints an expected assertion error for the deliberately excluded member.
 
 Forge unit run — 18 passed, 0 failed, 0 skipped. Access control, bindings, invalid proof, stale and recent roots, ladder, changed base, sells, cap, JS-to-Solidity root consistency, badge timing, claimant and replay all passed. testFuzzLadder, testFuzzCumulative and testFuzzMalformed each ran 256 cases.
 
-## npm run test:fork
+### npm run test:fork
 
 1 passed, 0 failed, 0 skipped. Direct vm.createSelectFork on BSC Testnet block **149415956** via https://bsc-testnet-rpc.publicnode.com. Runtime 142.24 seconds. The harness reused the source Registry and Core and changed only fork state. Original maxTaxBps 1000, raised locally to 10000. The reported rate is the difference between trader and curve quotes divided by curve quote, rounded to the nearest basis point. Each event was checked against the buyer's balance change and the executed quantity. Native surcharge was zero.
 
@@ -31,13 +47,13 @@ Forge unit run — 18 passed, 0 failed, 0 skipped. Access control, bindings, inv
 
 Shared cap and badge OK. Badge unlocked at offset 7 on a timer. Migration itself was not exercised.
 
-## Web
+### Web
 
 TypeScript and Vite production build passed. Vite emitted a large bundle warning and externalized a transitive Node worker module. Local installed Chrome passed all scripted interactions, including four tamper checks, excluded member, recipient generation, offsets 0–6, shared cap, all perspectives, badge and six guided steps with pause, play and reset. Desktop 1440 × 960 and mobile 390 × 844. Local home, tour and all four WASM/zkey requests returned 200. Zero console errors, page exceptions, failed requests or HTTP errors. Sample buy fullProve was 846 ms including artifact loading. Timings vary by device and cache.
 
 [Launch](../screenshots/launch.png) · [Proof and cap](../screenshots/proof.png) · [Badge](../screenshots/badge.png) · [Mobile](../screenshots/mobile.png)
 
-## Live Pages check
+### Live Pages check
 
 The published build on [GitHub Pages](https://mumuap.github.io/clean-lane-fourmeme/) passed the same Playwright interaction suite. Home and ?demo=step returned HTTP 200. cleanLane.wasm, cleanLane_final.zkey, cleanLaneBadge.wasm and cleanLaneBadge_final.zkey each returned HTTP 200. Console errors, page exceptions, failed requests and HTTP errors were all zero. The first buy fullProve measured 10,449 ms including network transfer. Use the measured time on screen for each run.
 The final local tour includes proof generation inside the narration window. Run npm run browser -- --auto --no-snap to repeat the full UI suite and timed playback. Playback 150 s in the local run. Each step waits for any active proof.

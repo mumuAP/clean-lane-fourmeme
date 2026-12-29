@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 import "./Support.sol";
+import "../src/CleanLanePresetValidator.sol";
 
 interface Admin {
     function owner() external view returns (address);
@@ -25,15 +26,6 @@ contract CleanLaneOpenFourFork is Support {
             .upsertModule(id, implementation, kind, T.ModuleMetadata(id, "1.0.0", name, name, address(this), 0), true);
     }
 
-    function validate(uint256 id, T.TokenInitParams calldata params) external pure {
-        require(
-            id == uint256(keccak256("clean.lane.v1")) && params.saleAmount < params.maxSupply && params.raiseAmount > 0
-                && params.tradeParams.length == 0 && params.customDataParams.length == 192
-                && abi.decode(params.customDataParams, (uint256)) == params.maxSupply,
-            "launch configuration"
-        );
-    }
-
     function launch() internal {
         require(block.chainid == 97 && address(C.registry()) == R && address(C.feeRouter()) == F);
         (bool ok, bytes memory result) = F.staticcall(abi.encodeCall(Router.feeConfig, ()));
@@ -51,7 +43,7 @@ contract CleanLaneOpenFourFork is Support {
         T.Preset memory p = C.registry().getPreset(1778027615722);
         p.id = uint256(keccak256("clean.lane.v1"));
         p.name = "Clean Lane";
-        p.validator = address(this);
+
         p.author = address(this);
         p.tradeModuleId = module(3, address(new CleanLaneTradeModule(address(C), D)), "CleanLaneTrade");
         p.customDataId = module(
@@ -59,6 +51,7 @@ contract CleanLaneOpenFourFork is Support {
             address(new CleanLaneCustomData(address(C), D, new CleanLaneVerifier(), new CleanLaneBadgeVerifier())),
             "CleanLaneData"
         );
+        p.validator = address(new CleanLanePresetValidator(C.registry(), C.feeRouter(), p, C.wrappedNative()));
         vm.prank(Admin(R).owner());
         Admin(R).upsertPreset(p);
         T.TokenInitParams memory params;

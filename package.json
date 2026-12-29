@@ -6,7 +6,10 @@
     "build:zk": "node scripts/build.mjs",
     "test": "node scripts/test.mjs",
     "test:fork": "node scripts/fork.mjs",
-    "browser": "node scripts/browser.mjs"
+    "browser": "node scripts/browser.mjs",
+    "verify:live": "node scripts/verify-live.mjs",
+    "rehearse:97": "node scripts/testnet.mjs",
+    "deploy:97": "node scripts/testnet.mjs --broadcast-97"
   },
   "dependencies": {
     "@zk-kit/binary-merkle-root.circom": "2.0.0",

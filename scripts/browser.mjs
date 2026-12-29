@@ -4,6 +4,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 const live = process.argv.includes("--live"),
   prefix = "/clean-lane-fourmeme/";
+if (!live) fs.mkdirSync("tools/lab", { recursive: true });
 const server = createServer((req, res) => {
   const name =
     new URL(req.url, "http://localhost").pathname.slice(prefix.length) ||
@@ -59,7 +60,8 @@ p.on("response", (res) => {
 const click = (name) => p.getByRole("button", { name }).click();
 const see = (text) => p.getByText(text, { exact: false }).first().waitFor();
 const snap = async (name) => {
-  if (!live && !process.argv.includes("--no-snap")) await p.screenshot({ path: "screenshots/" + name + ".png" });
+  if (!live && !process.argv.includes("--no-snap"))
+    await p.screenshot({ path: "screenshots/" + name + ".png" });
 };
 async function open(query = "") {
   const res = await p.goto(url + query, { waitUntil: "load", timeout: 100000 });
@@ -112,6 +114,38 @@ try {
   await see("Badge verified");
   await p.locator("#badge").evaluate((e) => e.scrollIntoView());
   await snap("badge");
+  await click("Try 4STOCK");
+  await see("6,000 4STOCK");
+  await click("Generate Clean Lane proof");
+  await see("Proof verified");
+  const buttons = p.locator("#attacks button");
+  for (let i = 0; i < 4; i++) {
+    await buttons.nth(i).click();
+    await p
+      .locator("#attacks .trace h3")
+      .filter({
+        hasText: [
+          "One identity",
+          "Copied proof",
+          "Root outside",
+          "Curator removed",
+        ][i],
+      })
+      .waitFor();
+    await see("DISCOUNT DENIED");
+    assert.equal(await p.locator("#attacks em").innerText(), "100% fee");
+    console.log("Attack", i + 1, "checked");
+  }
+  const evidence = JSON.parse(fs.readFileSync("web/public/testnet.json"));
+  if (evidence.status === "pending") {
+    await see("Awaiting public testnet");
+    assert.equal(await p.locator("#evidence a").count(), 0);
+  } else {
+    await see("VERIFIED SNAPSHOT");
+    assert.equal(await p.locator('#evidence a[href*="/tx/"]').count(), 3);
+  }
+  await p.locator("#attacks").evaluate((e) => e.scrollIntoView());
+  if (!live) await p.screenshot({ path: "tools/lab/panels.png" });
   await open("?demo=step");
   await click("Play");
   await click("Pause");
@@ -129,6 +163,10 @@ try {
   await click("Generate identity");
   await p.evaluate(() => window.scrollTo(0, 0));
   await snap("mobile");
+  await click("Sybil Wallet Switch");
+  await see("DISCOUNT DENIED");
+  await p.locator("#attacks").evaluate((e) => e.scrollIntoView());
+  if (!live) await p.screenshot({ path: "tools/lab/mobile.png" });
   assert(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );

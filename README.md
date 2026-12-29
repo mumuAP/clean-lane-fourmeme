@@ -20,7 +20,7 @@
 
 ## Four.meme judging guide
 
-The [partner rubric](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) lists provisional weights. The demo and video above cover the published version. Run this branch locally to try the new panels.
+The [partner rubric](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) lists provisional weights. The demo and video above show the current published version, including the new panels.
 
 | Criterion | Weight | Where to check |
 |---|---:|---|
@@ -106,7 +106,7 @@ The browser smoke test starts a loopback server and uses installed Chrome or Edg
 
 ## Deployment
 
-The main branch workflow installs the web lockfile, checks TypeScript, builds with Vite and publishes web/dist including .nojekyll to gh-pages. Pages serves that branch at its root. The published site still runs the earlier version. Use `npm run browser -- --no-snap` for this branch.
+The main branch workflow installs the web lockfile, checks TypeScript, builds with Vite and publishes web/dist including .nojekyll to gh-pages. Pages serves that branch at its root. The published site is built from main. Use `npm run browser -- --no-snap` to run the browser checks.
 
 ## Prior Work & Differentiation
 

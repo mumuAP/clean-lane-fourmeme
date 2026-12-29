@@ -14,7 +14,7 @@
 | New wallet over quota · 100% | [`0xf9263e2960ac785359a5d327928bf6dee97a0775bed057004005e1652ee505d9`](https://testnet.bscscan.com/tx/0xf9263e2960ac785359a5d327928bf6dee97a0775bed057004005e1652ee505d9) |
 | Expired root · 100% | [`0x001b6b24885c68a828f9c85a94e5653451a864f019a294887f23bbc6fb4df200`](https://testnet.bscscan.com/tx/0x001b6b24885c68a828f9c85a94e5653451a864f019a294887f23bbc6fb4df200) |
 
-Run `npm ci` and `npm run verify:live` to verify the existing deployment. The browser shows the saved **Live Testnet Evidence** snapshot. The hosted demo still follows main.
+Run `npm ci` and `npm run verify:live` to verify the existing deployment. The browser shows the saved **Live Testnet Evidence** snapshot. The hosted demo is published from main.
 
 ## Choose a check
 

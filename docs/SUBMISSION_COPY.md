@@ -12,7 +12,7 @@ A launch surcharge can make early participation expensive even for an ordinary b
 
 A buyer proves inclusion with Groth16 and binds the proof to the token, trader, chain and requested token amount. OpenFour Trade returns an empty fee array while the purchase fits the quota. Otherwise it reproduces the launch wall. CustomData accounts for executed units under a single trading nullifier. Fresh ScopeLift addresses reduce address reuse. A separately scoped supporter proof hides which early-buyer leaf was used.
 
-Browser proofs and stealth addresses are real. The browser launch and ledger are synthetic. We exercised slots 3 and 5 through Core on a direct local fork of BSC Testnet. The owner raised maxTaxBps from 1,000 to 10,000. A module recipient receives the surcharge outside native buyback accounting. There is no public deployment.
+Browser proofs and stealth addresses are real. The browser launch and ledger are synthetic. We exercised slots 3 and 5 through Core on a direct local fork of BSC Testnet. The owner raised maxTaxBps from 1,000 to 10,000. A module recipient receives the surcharge outside native buyback accounting. The four Clean Lane contracts, PoseidonT3 and IndependentLaneLab are deployed on BSC testnet (chain 97) and verified on Sourcify with exact matches.
 
 The public nullifier links discounted trades within the launch. Timing, quantities and gas funding remain observable. Screening, credential issuance and the development setup require trust. Small badge groups weaken privacy. Next steps include independent audits, a multi-party ceremony, transparent curator governance and a production fee policy agreed with OpenFour.
 

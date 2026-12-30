@@ -1,0 +1,386 @@
+import { useEffect, useState } from "react";
+import {
+  encodeFunctionData,
+  parseAbi,
+  encodeAbiParameters,
+  parseAbiParameters,
+  decodeFunctionResult,
+  formatEther,
+  toHex,
+  parseEther,
+} from "viem";
+import { groth16 } from "snarkjs";
+import { buy, hash } from "./protocol.mjs";
+import { demoIdentity, checkList } from "./clean-set.mjs";
+const base = import.meta.env.BASE_URL;
+async function get(asset: string) {
+  const res = await fetch(base + asset);
+  if (!res.ok) throw Error("Snapshot unavailable");
+  return res.json();
+}
+let m: typeof import("./public/openfour-v2.json");
+let list: typeof import("./public/clean-set.json");
+let legacy: typeof import("./public/testnet.json");
+const scan = "https://testnet.bscscan.com/";
+const rpcUrls = [
+  "https://bsc-testnet-rpc.publicnode.com",
+  "https://bsc-testnet.drpc.org",
+];
+const functions: string[] = [
+  "function current() view returns(uint256,bytes32,uint32,uint32)",
+  "function eta() view returns(uint256)",
+  "function approvals() view returns(uint256)",
+  "function pending() view returns(uint256,bytes32,uint32,uint32)",
+  "function cap() view returns(uint256)",
+  "function nullifierSpent(uint256) view returns(uint256)",
+  "function verifyProof(uint256[2],uint256[2][2],uint256[2],uint256[7]) view returns(bool)",
+  "function estimateBuy(address,address,uint256,uint256,bytes) returns(uint256,uint256,uint256,uint256,uint256,uint256)",
+  "function buy(address,uint256,uint256,uint256,bytes) payable",
+];
+const abi = parseAbi(functions);
+const code = (functionName: string, args: any[]) =>
+  encodeFunctionData({ abi, functionName, args });
+async function rpc(method: string, params: any[] = []) {
+  for (const url of rpcUrls) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        signal: AbortSignal.timeout(6500),
+      });
+      const data = await res.json();
+      if (res.ok && data.result != null) return data.result;
+    } catch {}
+  }
+  throw Error("RPC unavailable or call rejected. No result confirmed.");
+}
+async function read(
+  to: string,
+  name: string,
+  args: any[] = [],
+  block = "latest",
+): Promise<any> {
+  const data = await rpc("eth_call", [{ to, data: code(name, args) }, block]);
+  return decodeFunctionResult({ abi, functionName: name, data });
+}
+const short = (s: string) => s.slice(0, 8) + "…" + s.slice(-6);
+const wallet = () => (window as any).ethereum;
+const unit = parseEther("100");
+async function state() {
+  if (BigInt(await rpc("eth_chainId")) !== 97n) throw Error("Wrong network");
+  const block = await rpc("eth_blockNumber");
+  const member = demoIdentity(1);
+  const nf = hash(BigInt(m.token), member.secretScalar);
+  const [set, cap, used, eta, pending, votes] = await Promise.all([
+    read(m.governor, "current", [], block),
+    read(m.data, "cap", [], block),
+    read(m.data, "nullifierSpent", [nf], block),
+    read(m.governor, "eta", [], block),
+    read(m.governor, "pending", [], block),
+    read(m.governor, "approvals", [], block),
+  ]);
+  const clean = checkList(list, set);
+  for (const leg of m.legs) {
+    const r = await rpc("eth_getTransactionReceipt", [leg.tx]);
+    if (
+      r.status !== "0x1" ||
+      r.to.toLowerCase() !== m.core.toLowerCase() ||
+      Number(r.blockNumber) !== leg.block
+    )
+      throw Error("Receipt mismatch");
+  }
+  return {
+    clean,
+    cap: BigInt(cap),
+    used: BigInt(used),
+    eta,
+    pending,
+    votes,
+    block: Number(block),
+  };
+}
+type Snapshot = Awaited<ReturnType<typeof state>>;
+type Order = {
+  account: string;
+  data: string;
+  max: bigint;
+  cost: bigint;
+  fee: bigint;
+  gas: bigint;
+  chainId: string;
+};
+export default function OnChain() {
+  const [loaded, setLoaded] = useState(false);
+  const [live, setLive] = useState<Snapshot>(),
+    [busy, setBusy] = useState(""),
+    [note, report] = useState(""),
+    [account, setAccount] = useState(""),
+    [order, preview] = useState<Order>(),
+    [tx, setTx] = useState("");
+  async function run(label: string, work: () => Promise<void>) {
+    setBusy(label);
+    report("");
+    try {
+      await work();
+    } catch (e) {
+      preview(undefined);
+      report(e instanceof Error ? e.message.slice(0, 120) : "Request failed.");
+    } finally {
+      setBusy("");
+    }
+  }
+  async function refresh() {
+    [m, list, legacy] = (await Promise.all(
+      ["openfour-v2.json", "clean-set.json", "testnet.json"].map(get),
+    )) as [typeof m, typeof list, typeof legacy];
+    if (
+      m.chainId !== 97 ||
+      m.core !== "0xbbBC8CB0C763960c40d8978828CfeDa527B190FA" ||
+      m.token !== "0x5e85f46850ca192db32e5efdc7437271d2e2eade"
+    )
+      throw Error("Unexpected deployment");
+    setLoaded(true);
+    setLive(undefined);
+    preview(undefined);
+    setLive(await state());
+  }
+  useEffect(() => {
+    void run("Checking chain 97", refresh);
+    const reset = () => {
+      setAccount("");
+      preview(undefined);
+    };
+    const w = wallet();
+    w?.on?.("chainChanged", reset);
+    w?.on?.("accountsChanged", reset);
+    return () => {
+      w?.removeListener?.("chainChanged", reset);
+      w?.removeListener?.("accountsChanged", reset);
+    };
+  }, []);
+  async function confirmWallet(connect = false) {
+    const w = wallet();
+    if (!w)
+      throw Error("No browser wallet detected. You can still verify a proof.");
+    const [a] = await w.request({
+      method: connect ? "eth_requestAccounts" : "eth_accounts",
+    });
+    if (!a || BigInt(await w.request({ method: "eth_chainId" })) !== 97n)
+      throw Error("Select BSC Testnet (97) in your wallet.");
+    if (!connect && a !== account)
+      throw Error("Account changed. Connect again.");
+    return a;
+  }
+  async function prove(trade: boolean) {
+    preview(undefined);
+    const addr = trade ? await confirmWallet() : account || m.legs[0].trader;
+    const checked = await state();
+    setLive(checked);
+    const input = buy(
+      demoIdentity(1),
+      checked.clean,
+      BigInt(m.token),
+      addr,
+      unit,
+    );
+    const path = import.meta.env.BASE_URL + "zk/cleanLane";
+    const { proof, publicSignals } = await groth16.fullProve(
+      input,
+      path + ".wasm",
+      path + "_final.zkey",
+    );
+    const args = JSON.parse(
+      "[" + (await groth16.exportSolidityCallData(proof, publicSignals)) + "]",
+    );
+    if (
+      !(await read(
+        legacy.contracts.CleanLaneVerifier.address,
+        "verifyProof",
+        args,
+      ))
+    )
+      throw Error("Verifier rejected the proof.");
+    report(
+      "Groth16 verified on chain 97 via eth_call. No transaction required.",
+    );
+    if (!trade) return;
+    if (checked.used + unit > checked.cap)
+      throw Error("Shared demo quota exhausted.");
+    if (Date.now() >= m.end * 1000) throw Error("Early window closed.");
+    const payload = encodeAbiParameters(
+      parseAbiParameters("uint256[2],uint256[2][2],uint256[2],uint256[7]"),
+      args,
+    );
+    const [, fee, cost, , amount] = await read(m.tools, "estimateBuy", [
+      m.token,
+      addr,
+      unit,
+      0n,
+      payload,
+    ]);
+    if (cost <= 0n || amount !== unit) throw Error("Incomplete quote.");
+    const max = (cost * 101n + 99n) / 100n;
+    if (max > parseEther("0.001"))
+      throw Error("Quote exceeds the test budget.");
+    const data = code("buy", [m.token, unit, max, 0n, payload]);
+    const request = { from: addr, to: m.core, value: toHex(max), data };
+    await rpc("eth_call", [request, "latest"]);
+    const gas =
+      BigInt(await rpc("eth_estimateGas", [request])) *
+      BigInt(await rpc("eth_gasPrice"));
+    preview({ account: addr, max, cost, fee, data, gas, chainId: "0x61" });
+    report("Simulation passed. Review the quote before opening your wallet.");
+  }
+  async function send() {
+    if (!order || order.account !== (await confirmWallet()))
+      throw Error("Refresh the quote.");
+    const req = {
+      from: account,
+      to: m.core,
+      value: toHex(order.max),
+      data: order.data,
+      chainId: order.chainId,
+    };
+    await rpc("eth_call", [req, "latest"]);
+    await confirmWallet();
+    preview(undefined);
+    const h = await wallet().request({
+      method: "eth_sendTransaction",
+      params: [req],
+    });
+    setTx(h);
+    report("Submitted. Check the explorer for settlement.");
+  }
+  if (!loaded)
+    return (
+      <section>
+        <h2>On-chain</h2>
+        <p>{busy || note}</p>
+        <button
+          disabled={!!busy}
+          onClick={() => run("Opening snapshot", refresh)}
+        >
+          Retry
+        </button>
+      </section>
+    );
+  return (
+    <section id="chain" className="labCard">
+      <div className="head">
+        <small>BSC TESTNET / 97</small>
+        <span className="dot">
+          {live ? "LIVE · " + live.block : busy ? "CHECKING" : "SAVED SNAPSHOT"}
+        </span>
+      </div>
+      <h2>OpenFour settlement</h2>
+      <p>
+        These trades use a developer-owned OpenFour deployment (created with the
+        official fork-deploy kit). No official registration or endorsement.
+      </p>
+      <div className="actions">
+        <a href={scan + "address/" + m.core}>Core {short(m.core)} ↗</a>
+        <a href={scan + "token/" + m.token}>CLV2 {short(m.token)} ↗</a>
+        <button
+          disabled={!!busy}
+          onClick={() => run("Reading receipts", refresh)}
+        >
+          Refresh
+        </button>
+      </div>
+      <div className="evidenceCounts">
+        <div>
+          <strong>{live ? live.clean.size : list.commitments.length}</strong>
+          {live ? "Members · root checked" : "Published list · unconfirmed"}
+        </div>
+        <div>
+          <strong>{live ? formatEther(live.cap - live.used) : "—"}</strong>CLV2
+          left · shared demo #2
+        </div>
+        <div>
+          <strong>
+            {live
+              ? live.pending[0] === 0n
+                ? "Empty"
+                : String(live.votes) + " / 2"
+              : "—"}
+          </strong>
+          {live?.eta
+            ? "Queued until " + new Date(Number(live.eta) * 1000).toUTCString()
+            : "Governance queue"}
+        </div>
+      </div>
+      <div className="row">
+        <span>Clean set root</span>
+        <code>{live ? String(live.clean.root) : "Live check unavailable"}</code>
+      </div>
+      <p>
+        <b>Public demo identity · no privacy.</b> Anyone can use this
+        credential. All buyers share one allowance. Early window ends{" "}
+        {new Date(m.end * 1000).toUTCString()}.
+      </p>
+      <div className="actions">
+        <button
+          disabled={!!busy || !live}
+          onClick={() => run("Proving and checking", () => prove(false))}
+        >
+          Verify a fresh proof
+        </button>
+        <button
+          disabled={!!busy || !live}
+          onClick={() =>
+            run("Checking wallet", async () => {
+              preview(undefined);
+              setAccount(await confirmWallet(true));
+            })
+          }
+        >
+          {account ? short(account) : "Connect test wallet"}
+        </button>
+        {account && (
+          <button
+            disabled={!!busy || !live}
+            onClick={() => run("Simulating buy", () => prove(true))}
+          >
+            Preview 100 CLV2
+          </button>
+        )}
+      </div>
+      {order && (
+        <div className="trace">
+          <b>
+            100 CLV2 · {formatEther(order.cost)} tBNB including{" "}
+            {formatEther(order.fee)} fee
+          </b>
+          <p>
+            Maximum payment {formatEther(order.max)} tBNB (+1%). Estimated
+            network gas {formatEther(order.gas)} tBNB extra.
+          </p>
+          <button
+            disabled={!!busy}
+            onClick={() => run("Waiting for wallet", send)}
+          >
+            Confirm testnet buy
+          </button>
+        </div>
+      )}
+      <p role="status">{busy || note}</p>
+      {tx && <a href={scan + "tx/" + tx}>View submitted transaction ↗</a>}
+      <h3>{live ? "Confirmed receipts" : "Recorded trades · snapshot only"}</h3>
+      {m.legs.map((l, i) => (
+        <a href={scan + "tx/" + l.tx} className="row evidence" key={l.tx}>
+          <span>
+            {["Member A", "Member B", "Public buy", "Sell"][i]} ·{" "}
+            {formatEther(BigInt(l.amount))} CLV2 · {l.bps / 100}% fee
+          </span>
+          <code>{short(l.tx)} ↗</code>
+        </a>
+      ))}
+      <p className="fine">
+        One additional token exceeded the shared quota. The call reverted in
+        simulation. No failed transaction was sent.
+      </p>
+      <a href={scan + "tx/" + m.txs.activate}>Governance activation ↗</a>
+    </section>
+  );
+}

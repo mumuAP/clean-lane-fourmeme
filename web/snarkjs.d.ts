@@ -1,5 +1,6 @@
 declare module "snarkjs" {
   export const groth16: {
+    exportSolidityCallData(proof: object, signals: string[]): Promise<string>;
     fullProve(
       input: object,
       wasm: string,

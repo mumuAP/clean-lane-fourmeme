@@ -73,6 +73,61 @@ try {
   await open();
   await see("6,699");
   await snap("launch");
+  await click("On-chain");
+  await see("OpenFour settlement");
+  await see("Confirmed receipts");
+  assert.equal(await p.locator("#chain .evidence").count(), 4);
+  await click("Verify a fresh proof");
+  await see("Groth16 verified on chain 97");
+  await p.locator("#chain").screenshot({ path: "tools/lab/r3/onchain.png" });
+  console.log("Chain 97 live receipts, root and fresh proof checked");
+  if (!live) {
+    // Test the read-only wallet preview using an address only. Never sign or send.
+    const launch = JSON.parse(fs.readFileSync("web/public/openfour-v2.json"));
+    await p.evaluate((address) => {
+      window.ethereum = {
+        request: async ({ method }) => {
+          if (method === "eth_chainId") return "0x61";
+          if (["eth_accounts", "eth_requestAccounts"].includes(method))
+            return [address];
+          throw Error("Signing disabled in tests");
+        },
+      };
+    }, launch.legs[0].trader);
+    await click("Connect test wallet");
+    await click("Preview 100 CLV2");
+    await p
+      .locator("#chain [role=status]")
+      .filter({
+        hasText:
+          /Simulation passed|rejected|error|failed|unavailable|Invalid|exhausted|closed/i,
+      })
+      .waitFor();
+    console.log(
+      "Preview:",
+      await p.locator("#chain [role=status]").innerText(),
+    );
+    if (Date.now() < launch.end * 1000) await see("Maximum payment");
+    await p.setViewportSize({ width: 390, height: 844 });
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await p.setViewportSize({ width: 1440, height: 960 });
+    await p.route("https://bsc-testnet*/**", (route) =>
+      route.fulfill({ json: { error: "Offline test" } }),
+    );
+    await click("Refresh");
+    await see("SAVED SNAPSHOT");
+    assert(
+      await p
+        .getByRole("button", { name: "Verify a fresh proof" })
+        .isDisabled(),
+    );
+    await p.unroute("https://bsc-testnet*/**");
+  }
+  await click("Simulation");
   await click("Generate stealth addresses");
   await click("Reset with new identity");
   await click("Try flagged identity");

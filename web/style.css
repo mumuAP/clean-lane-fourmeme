@@ -670,3 +670,41 @@ footer div {
     font-size: 20px;
   }
 }
+
+.switcher {
+  width: min(1160px, 92%);
+  display: flex;
+  gap: 6px;
+  margin: 18px auto;
+}
+.switcher button {
+  padding: 9px 20px;
+}
+#chain .actions {
+  align-items: center;
+  gap: 16px;
+}
+#chain .actions a,
+#chain > a:last-child {
+  color: var(--mint);
+}
+#chain .evidenceCounts {
+  margin: 24px 0 14px;
+}
+#chain .row code {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#chain .row {
+  gap: 16px;
+}
+#chain [role="status"] {
+  color: var(--mint);
+  min-height: 1.5em;
+}
+#chain .trace {
+  margin: 16px 0;
+}
+#chain .head {
+  flex-wrap: wrap;
+}

@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { groth16 } from "snarkjs";
 import { group, tree, buy, badge, stealth, hash } from "./protocol.mjs";
 import "./style.css";
 
+const Chain = lazy(() => import("./OnChain"));
 const base = import.meta.env.BASE_URL;
 const repo = "https://github.com/mumuAP/clean-lane-fourmeme";
 const doc = "https://github.com/four-meme-community/openfour-docs";
@@ -492,6 +493,7 @@ function StockPreset({
 }
 
 function App() {
+  const [onChain, view] = useState(false);
   const [stock, setStock] = useState(false);
   const [s, setS] = useState<Session>(),
     [result, setResult] = useState<Result>(),
@@ -691,7 +693,7 @@ function App() {
             <img src={base + "lane.svg"} />
             Clean Lane
           </a>
-          <nav>
+          <nav onClick={() => view(false)}>
             <a href="#launch">Launch</a>
             <a href="#proof">Proof lab</a>
             <a href="#inspector">Privacy</a>
@@ -702,9 +704,15 @@ function App() {
           </a>
         </header>
         <div className="strip">
-          Real in-browser Groth16 (snarkjs) · ERC-5564 via ScopeLift · OpenFour
-          tested on a local BSC Testnet fork &nbsp; / &nbsp; Local simulation ·
-          No wallet or funds
+          {onChain ? (
+            "BSC Testnet only · Public demo credentials · No real funds"
+          ) : (
+            <>
+              Real in-browser Groth16 (snarkjs) · ERC-5564 via ScopeLift ·
+              OpenFour tested on a local BSC Testnet fork &nbsp; / &nbsp; Local
+              simulation · No wallet or funds
+            </>
+          )}
         </div>
         {step > 0 && (
           <div className="guide">
@@ -729,7 +737,28 @@ function App() {
           </div>
         )}
       </div>
-      <main>
+      <div className="switcher" role="group" aria-label="Experience">
+        <button aria-pressed={!onChain} onClick={() => view(false)}>
+          Simulation
+        </button>
+        <button
+          aria-pressed={onChain}
+          onClick={() => {
+            play(false);
+            view(true);
+          }}
+        >
+          On-chain
+        </button>
+      </div>
+      {onChain && (
+        <main>
+          <Suspense fallback={<p>Opening chain 97…</p>}>
+            <Chain />
+          </Suspense>
+        </main>
+      )}
+      <main hidden={onChain}>
         <div className="lead">
           <div>
             <small>FOUR.MEME &nbsp; / &nbsp; OPENFOUR</small>

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 const live = process.argv.includes("--live"),
   prefix = "/clean-lane-fourmeme/";
-if (!live) fs.mkdirSync("tools/lab", { recursive: true });
+if (!live) fs.mkdirSync("tools/lab/r3", { recursive: true });
 const server = createServer((req, res) => {
   const name =
     new URL(req.url, "http://localhost").pathname.slice(prefix.length) ||
@@ -81,7 +81,11 @@ try {
   await click("Verify a fresh proof");
   await see("Groth16 verified on chain 97");
   await see("Address reused");
-  await p.locator("#chain").screenshot({ path: "tools/lab/r3/onchain.png" });
+  if (!live) {
+    await p.setViewportSize({ width: 1440, height: 1400 });
+    await p.locator("#chain").screenshot({ path: "tools/lab/r3/onchain.png" });
+    await p.setViewportSize({ width: 1440, height: 960 });
+  }
   console.log("Chain 97 live receipts, root and fresh proof checked");
   if (!live) {
     // Test the read-only wallet preview using an address only. Never sign or send.

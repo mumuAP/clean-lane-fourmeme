@@ -708,3 +708,14 @@ footer div {
 #chain .head {
   flex-wrap: wrap;
 }
+#chain p strong {
+  font-size: inherit;
+  letter-spacing: normal;
+  color: var(--orange);
+}
+#chain .trace > b {
+  font-size: 1rem;
+  letter-spacing: normal;
+  color: var(--mint);
+  overflow-wrap: anywhere;
+}

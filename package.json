@@ -9,7 +9,8 @@
     "browser": "node scripts/browser.mjs",
     "verify:live": "node scripts/verify-live.mjs",
     "rehearse:97": "node scripts/testnet.mjs",
-    "deploy:97": "node scripts/testnet.mjs --broadcast-97"
+    "deploy:97": "node scripts/testnet.mjs --broadcast-97",
+    "verify-set": "node scripts/verify-set.mjs"
   },
   "dependencies": {
     "@zk-kit/binary-merkle-root.circom": "2.0.0",

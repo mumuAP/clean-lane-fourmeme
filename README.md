@@ -2,11 +2,11 @@
 
 **A 1% early-buy fee for verified clean-set members, up to 1% of supply per identity.** A Four.meme / OpenFour entry for Private Moves, Public Memes in the BNB Chain Privacy Hackathon.
 
-[Launch demo](https://mumuap.github.io/clean-lane-fourmeme/) · [Demo video v2](https://mumuap.github.io/clean-lane-fourmeme/demo-v2.mp4) · [Earlier demo video](https://mumuap.github.io/clean-lane-fourmeme/demo.mp4) · [Guided tour](https://mumuap.github.io/clean-lane-fourmeme/?demo=step) · [Threat model](docs/THREAT_MODEL.md) · [Test evidence](docs/TEST_RESULTS.md)
+[Launch demo](https://mumuap.github.io/clean-lane-fourmeme/) · [Demo video v3](https://mumuap.github.io/clean-lane-fourmeme/demo-v3.mp4) · [Earlier demo video v2](https://mumuap.github.io/clean-lane-fourmeme/demo-v2.mp4) · [Earlier demo video v1](https://mumuap.github.io/clean-lane-fourmeme/demo.mp4) · [Guided tour](https://mumuap.github.io/clean-lane-fourmeme/?demo=step) · [Threat model](docs/THREAT_MODEL.md) · [Test evidence](docs/TEST_RESULTS.md)
 
 ## BSC Testnet · chain 97
 
-**R3 runs on a developer-owned OpenFour deployment (created with the official fork-deploy kit).** Only the official owner can authorize official modules. This deployment has no official registration or endorsement. Open **On-chain** on the [published site](https://mumuap.github.io/clean-lane-fourmeme/) to read live state, verify a proof and preview a buy without sending a transaction. The earlier demo videos predate R3.
+**R3 runs on a developer-owned OpenFour deployment (created with the official fork-deploy kit).** Only the official owner can authorize official modules. This deployment has no official registration or endorsement. Open **On-chain** on the [published site](https://mumuap.github.io/clean-lane-fourmeme/) to read live state, verify a proof and preview a buy without sending a transaction. Watch the [R3 demo video](https://mumuap.github.io/clean-lane-fourmeme/demo-v3.mp4).
 
 [Addresses and receipts](docs/MECHANISM.md#chain-97-receipts) · [Preset](presets/clean-lane-v2.json) · [Self-review](docs/SECURITY_REVIEW.md) · [Legacy decision records](docs/TESTNET.md)
 

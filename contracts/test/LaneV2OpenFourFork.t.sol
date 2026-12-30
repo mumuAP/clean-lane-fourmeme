@@ -4,6 +4,11 @@ import "./Support.sol";
 import "./CleanLaneOpenFourFork.t.sol";
 import "../src/v2/LaneV2.sol";
 
+interface StockQuote {
+    function symbol() external view returns (string memory);
+    function decimals() external view returns (uint8);
+}
+
 contract LaneV2OpenFourFork is Support {
     uint256 public root;
     IOpenFourCore constant C = IOpenFourCore(0xd6DAC7815A3B007822E0829bcDB3f193041285Db);
@@ -95,6 +100,10 @@ contract LaneV2OpenFourFork is Support {
             return;
         }
         vm.createSelectFork(rpc);
+        // Verify the synthetic scenario's quote denomination only. No SIH migration is simulated.
+        StockQuote quote = StockQuote(0xB179cBFdE44a9960Dd6C88bC3D163d36C65ae7C9);
+        require(keccak256(bytes(quote.symbol())) == keccak256("BNC4") && quote.decimals() == 18);
+        emit log("Chain 97 quote metadata checked: BNC4, 18 decimals");
         emit log_named_uint("BSC Testnet fork", block.number);
         launch();
         string[] memory cmd = new string[](3);

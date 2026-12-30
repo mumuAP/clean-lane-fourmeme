@@ -470,17 +470,16 @@ function StockPreset({
         <small>PRESET STUDY &nbsp; / &nbsp; SYNTHETIC</small>
         <span className="dot">{active ? "4STOCK" : "LANE"}</span>
       </div>
-      <h2>Stock Meme (4STOCK) Compliant Early Access</h2>
+      <h2>4STOCK quote scenario</h2>
       <p>
-        A fund or large holder wants to subscribe without pointing copy-traders
-        to its treasury and exposing its other holdings. A one-time buyer
-        address separates the order from that wallet. A proof shows membership
-        in a screened set without naming the member.
+        Buy DEMO tokens with a synthetic BNC4 quote. A fresh address separates
+        the order from a treasury, but the public nullifier links discounted
+        buys under one 1% quota.
       </p>
       <p className="fine">
-        This example uses the same 1% cap. A public nullifier still links
-        discounted buys. Screening alone establishes neither legal compliance
-        nor ownership of a security. No live 4STOCK subscription.
+        In a Stock4 launch, follow MemePoolCreated after graduation. Only one
+        pool is active per meme. A switch to bStock replaces the quote without
+        a second migration event. This simulation sends no orders.
       </p>
       <button disabled={disabled} onClick={toggle}>
         {active
@@ -782,7 +781,7 @@ function App() {
           </a>
         </div>
         <div className="labJump">
-          <a href="#stock">4STOCK preset ↓</a>
+          <a href="#stock">4STOCK example ↓</a>
           <a href="#attacks">Attack lab ↓</a>
           <a href="#evidence">Testnet evidence ↓</a>
         </div>
@@ -870,10 +869,10 @@ function App() {
         <section className="breakdown">
           <div className="head">
             <h2>OpenFour fee breakdown</h2>
-            <small>SIMULATION &nbsp; / &nbsp; BNB</small>
+            <small>SIMULATION &nbsp; / &nbsp; {stock ? "BNC4" : "BNB"}</small>
           </div>
           <p>
-            All three buyers request a 1 BNB curve quote at block {block}. The
+            All three buyers request a 1 {stock ? "BNC4" : "BNB"} curve quote at block {block}. The
             clean column assumes a valid, in-cap proof.
           </p>
           <div className="cols">
@@ -922,7 +921,7 @@ function App() {
               identify an order by timing.
             </p>
             <p>
-              Prove membership for 6,000 {stock ? "4STOCK" : "LANE"} from wallet
+              Prove membership for 6,000 {stock ? "DEMO" : "LANE"} from wallet
               A and apply it to the local early-buy ledger at block 0.
             </p>
             <Field

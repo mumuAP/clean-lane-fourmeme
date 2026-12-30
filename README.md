@@ -20,7 +20,7 @@ The [partner rubric](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) 
 |---|---:|---|
 | Privacy & threat model | 30% | [ASP governance, false bans and fallback](docs/THREAT_MODEL.md#asp-governance--anti-censorship) and [proof inputs](circuits/cleanLane.circom) |
 | Ecosystem fit | 25% | [v2 modules](contracts/src/v2/LaneV2.sol) and [settlement](docs/MECHANISM.md#chain-97-receipts) |
-| Innovation | 20% | [Shared quota across wallets](contracts/src/v2/LaneV2.sol) and [4STOCK use case](#stock-meme-4stock-compliant-early-access) |
+| Innovation | 20% | [Shared quota across wallets](contracts/src/v2/LaneV2.sol) and [4STOCK use case](#4stock-quote-scenario) |
 | Execution | 15% | [Reproducible checks](docs/TEST_RESULTS.md) and [independent evidence checks](scripts/verify-live.mjs) |
 | UX | 10% | [On-chain tab](web/OnChain.tsx) and [desktop and mobile walkthrough](scripts/browser.mjs) |
 
@@ -37,13 +37,13 @@ Start with **On-chain**. Rebuild the list and check a fresh browser proof by RPC
 3. Use B for the remaining 4,000 tokens. Try C above the cap. Compare what a copy-bot and auditor see.
 4. Simulate graduation, claim the badge, then expand the testnet addresses. Use Play in the guided tour for a longer walkthrough.
 
-## Stock Meme (4STOCK) Compliant Early Access
+## 4STOCK quote scenario
 
-A fund or a large private holder wants early access without advertising its main wallet. If observers recognize that wallet, they can follow the order and inspect its other holdings. The launch team also wants to screen out known insiders and related wallets.
+**Try 4STOCK** switches the synthetic v1 simulator to a BNC4-denominated quote for DEMO tokens. Its one-unit curve quote is illustrative. The same token-scoped quota applies across wallets. Funding and timing can still identify the buyer.
 
-Choose **Try 4STOCK** and generate a proof. The buyer uses a fresh address and proves that a curator included a commitment in the clean set. A public identifier ties discounted buys for this token to one quota. In **Attack & Cheating Lab**, try switching wallets, editing the trader, replacing the root or removing the member. Each case shows why the discount fails and what the public route would cost at launch.
+In the [Stock4 Tax V1 route](https://github.com/four-meme-community/openfour-docs/blob/079a45e/docs/mechanisms/4stock-to-bstock-SIH.md), graduation leads to a PancakeSwap Infinity SIH pool. Track Stock4SihManager.MemePoolCreated(meme, quote, poolId) and replace the active pool for that meme on a 4Stock to bStock switch. There is no second MigrateExecuted event for that switch.
 
-This synthetic example makes no legal eligibility or securities claim. It does not create a live subscription or register a preset with Four.meme. Funding patterns, order sizes and timing can still reveal a buyer.
+The local fork checks the testnet quote token symbol and 18 decimals only. CLV2 uses the standard Bonding V1 slots with wrapped test BNB. The separate tax token, SIH wiring, live BNC4 settlement and bStock migration are outside this test.
 
 ## What is real vs simulated
 

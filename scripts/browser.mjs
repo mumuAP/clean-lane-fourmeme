@@ -172,7 +172,8 @@ try {
   await p.locator("#badge").evaluate((e) => e.scrollIntoView());
   await snap("badge");
   await click("Try 4STOCK");
-  await see("6,000 4STOCK");
+  await see("6,000 DEMO");
+  await see("1 BNC4 curve quote");
   await click("Generate Clean Lane proof");
   await see("Proof verified");
   const buttons = p.locator("#attacks button");

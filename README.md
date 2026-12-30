@@ -6,7 +6,7 @@
 
 ## BSC Testnet · chain 97
 
-**R3 runs on a developer-owned OpenFour deployment (created with the official fork-deploy kit).** Only the official owner can authorize official modules. This deployment has no official registration or endorsement. The published Pages site and demo-v2 video predate R3. Run this branch locally to see **On-chain**.
+**R3 runs on a developer-owned OpenFour deployment (created with the official fork-deploy kit).** Only the official owner can authorize official modules. This deployment has no official registration or endorsement. Open **On-chain** on the [published site](https://mumuap.github.io/clean-lane-fourmeme/) to read live state, verify a proof and preview a buy without sending a transaction. The earlier demo videos predate R3.
 
 [Addresses and receipts](docs/MECHANISM.md#chain-97-receipts) · [Preset](presets/clean-lane-v2.json) · [Self-review](docs/SECURITY_REVIEW.md) · [Legacy decision records](docs/TESTNET.md)
 
@@ -14,7 +14,7 @@ Two wallets spent one credential's 10,000 CLV2 quota at 1%. A simulated extra or
 
 ## Four.meme judging guide
 
-The [partner rubric](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) lists provisional weights. The checklist below applies to the R3 branch.
+The [partner rubric](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) lists provisional weights. The checklist below applies to the current R3 release on the published site.
 
 | Criterion | Weight | Where to check |
 |---|---:|---|
@@ -47,7 +47,7 @@ The local fork checks the testnet quote token symbol and 18 decimals only. CLV2 
 
 ## What is real vs simulated
 
-Run `npm run simulate` for a [fixed-seed comparison of early fills](docs/SIMULATION.md). The result models CappedAccess under synthetic traffic.
+Run `npm run simulate` for a [fixed-seed comparison of early fills](docs/SIMULATION.md). In this synthetic simulation, bots received 2.000% of early fills under **CappedAccess** mode, compared with 33.242% without protection and 18.544% with per-address caps. CappedAccess is not deployed: the deployed CLV2 token uses **CappedFee**, which still permits public purchases at a higher fee, and this simulation does not measure CappedFee.
 
 | Layer | Evidence and boundary |
 |---|---|

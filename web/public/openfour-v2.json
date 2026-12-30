@@ -1,0 +1,134 @@
+{
+  "chainId": 97,
+  "kit": "079a45e9c3358c9f357c84f336c7d915c9f0e9fc",
+  "status": "verified",
+  "core": "0xbbBC8CB0C763960c40d8978828CfeDa527B190FA",
+  "registry": "0x737479Ff0c564Acd8FF184b1d9CBe03df44a6aE3",
+  "createDeployer": "0xF0E5bb9188583ED5904297890D769083f96a1a47",
+  "feeRouter": "0x50718Cd78E390aB526d9B79a661418B594b778b3",
+  "wbnb": "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
+  "presetId": "202701160097",
+  "token": "0x5e85f46850ca192db32e5efdc7437271d2e2eade",
+  "trade": "0x631BA7199DF714E5D75FDB3113a6eD03499E8ec7",
+  "data": "0x28A8A8d4F740b8715e09A305d9F415f1A61a49dE",
+  "governor": "0xCe55EF03517Ce868950fbCeec683BCfE573335A2",
+  "end": 1801218720,
+  "contracts": {
+    "CleanSetGovernor": {
+      "address": "0xCe55EF03517Ce868950fbCeec683BCfE573335A2",
+      "tx": "0x9a2a580ac660aa0e60d474504328fc4a6cb801fa141a83ca25e998e2653b32dc",
+      "codeHash": "0xee99c156bcdd8b3c63d68bdbe5adddba017d6db349a51242cc6a14bf6d28e56c",
+      "sourcify": "exact_match"
+    },
+    "LaneTradeV2": {
+      "address": "0xf31d4a062D06Db8FdE50F7F2477fbA8Cc96Eba46",
+      "tx": "0x5523b582b5e3e9079e32fa402d0f96593857e08d5f932316daeb8fbfc8414d23",
+      "codeHash": "0x237b9961942ca2ff0341c412334826e8f10adf7dc16d5525d31e6af800674d05",
+      "sourcify": "exact_match"
+    },
+    "LaneDataV2": {
+      "address": "0xf2E54ff394d3390FE112Bd681D27aFBe30146aE7",
+      "tx": "0xf779b1fae8e17aa2ec92f4beebb88e17fb122ed7c07823c822473b2aa6ca6a17",
+      "codeHash": "0x649ff4285a1d8e238074a9af303c5bc04548b18b02660ffc7144499ec389f508",
+      "sourcify": "exact_match"
+    },
+    "LaneValidatorV2": {
+      "address": "0xB4e089D7aF96afB705b83ce9e6ABcb667B1D4d43",
+      "tx": "0x56846f1d31c98a7f52481707bbb0c84ff6456a12b79a8901205a3536f01c50bd",
+      "codeHash": "0x68051cdaabb52ac58b05f579f80370a6f1279d58adaaa5ac4f2a1aa6e8dd1646",
+      "sourcify": "exact_match"
+    }
+  },
+  "txs": {
+    "CleanSetGovernor": "0x9a2a580ac660aa0e60d474504328fc4a6cb801fa141a83ca25e998e2653b32dc",
+    "LaneTradeV2": "0x5523b582b5e3e9079e32fa402d0f96593857e08d5f932316daeb8fbfc8414d23",
+    "LaneDataV2": "0xf779b1fae8e17aa2ec92f4beebb88e17fb122ed7c07823c822473b2aa6ca6a17",
+    "register3": "0xe8e57da9a5be49d36254ccfd047390af6e8afeb38e243550e9929bbd8a228956",
+    "register5": "0xa85e59001c598cf333ffea49f5d4f5dd050e044cc5e911b4b4cf5cf13ab0fc50",
+    "LaneValidatorV2": "0x56846f1d31c98a7f52481707bbb0c84ff6456a12b79a8901205a3536f01c50bd",
+    "preset": "0x8e6970b0e618d95050891a50b35a55f23e55515676ded8f89efba01344e121fd",
+    "testGas": "0x250dd1447c99a4d388473fbe9eda9831ced7992bf563dec2caafa7626094dbd9",
+    "propose": "0xaf28eefc6daedd4cc440ca0099f4a5f9a9877a94f3a45848f25f28b0b69169a8",
+    "approveRoot": "0xc7d9cf321d62bb43ba9dd12519987b2d346f86f78de0f9e9d41180bf1446b033",
+    "activate": "0xd707134f4c021b76667e22299b8b41592345bd90123e2586f4c0ba0f55c5ee8c",
+    "create": "0x5fb343befe0a2be9e1c8d6a4596f779d2562fae56d369652b412215d7ff04818",
+    "memberA": "0x4dbd6626f077c308d2b27f7e76f6eee3b54bb73b4bc2e8c1351684f523ec0834",
+    "memberB": "0x896ef223fa2701d4107aca7f473c493507ed416baa666e5e45dee58c8ec76521",
+    "public": "0xf2b79a4ca19bb48789dda8b9887637b45140ed51f4231fdda754bea1aa2cb8a5",
+    "allowSale": "0xd6d92f30b41d60da94a69050cafbab374db5d5bec5348cfc0285acd429984fbf",
+    "sell": "0x71f6350d40d3386296269484729339ee5a4593babdd44b760683383892611d37"
+  },
+  "legs": [
+    {
+      "label": "memberA",
+      "tx": "0x4dbd6626f077c308d2b27f7e76f6eee3b54bb73b4bc2e8c1351684f523ec0834",
+      "trader": "0xb4710385ddc0205848712b3eA7a23Ad93E508f47",
+      "amount": "6000000000000000000000",
+      "quote": "194325440599265",
+      "bps": 100,
+      "block": 151477803
+    },
+    {
+      "label": "memberB",
+      "tx": "0x896ef223fa2701d4107aca7f473c493507ed416baa666e5e45dee58c8ec76521",
+      "trader": "0x26C50a4156a00057D632FA6d1065Df0174A2DE10",
+      "amount": "4000000000000000000000",
+      "quote": "130767903034053",
+      "bps": 100,
+      "block": 151477809
+    },
+    {
+      "label": "public",
+      "tx": "0xf2b79a4ca19bb48789dda8b9887637b45140ed51f4231fdda754bea1aa2cb8a5",
+      "trader": "0xb4710385ddc0205848712b3eA7a23Ad93E508f47",
+      "amount": "100000000000000000000",
+      "quote": "3606726908346",
+      "bps": 1100,
+      "block": 151477817
+    },
+    {
+      "label": "sell",
+      "tx": "0x71f6350d40d3386296269484729339ee5a4593babdd44b760683383892611d37",
+      "trader": "0xb4710385ddc0205848712b3eA7a23Ad93E508f47",
+      "amount": "50000000000000000000",
+      "quote": "1608480831364",
+      "bps": 100,
+      "block": 151477829
+    }
+  ],
+  "rejection": {
+    "simulation": true,
+    "selector": "0xc6dc7e79",
+    "coreSelector": "0x57896ebc"
+  },
+  "nullifier": "18755168558816399177909006772706503375020062410660012356101596578245760879492",
+  "kitTransactions": [
+    "0xb89ffc1b4e101859c3e69db38f500bc4688eb703d619b2146f7ee6ddc0cd0bbd",
+    "0x1f68625fece3ee34de5a2ba1481460abb79104b569bdc735ba4f881b3c6ef48f",
+    "0xb0e7a7748cd11febdfab7e71379d78eec79f46c813bb92b24379b5b95d09c7e8",
+    "0xf1783c083cb42b5722d466a50f6dd2677299d51747fdc04094004d92e38ab828",
+    "0x8864d6ffaa4950456f6628cdb057708aba5baac98b73e1d0e16b8dffa871fc6e",
+    "0xb224256bb7f1772574543d77a9eac5d405326529efd1502a23ac6382af4b9c7d",
+    "0xaf791ed2901c9aeb189d6dd8b62cea0ad69ef5ba1f2a68e7f93ec58d09a742de",
+    "0x49c780b6788e9634098055935ba159a664252102eff47e2e1cabc35e4b35998c",
+    "0xd74406f299240c935174508226d2dd618a5a17980ac28a7cb6e09a42aa93c74a",
+    "0xfbb346970b7d8bc470639b307c0836825ec5ad4bec7c99df1bf258531ac63eab",
+    "0x7d5c352680c824b80b93057c99d79d81a3fd9d2b2462acb7349711ab49da4295",
+    "0x600400f84231ab17886d063b03d34b113746c76a9821d8b0ec1b3ba309e642de",
+    "0xcbb391ac6aa8a80b9c78355d22d0c3eba5c00a4666a69e152b70d0d316d61adc",
+    "0xae3f5089b7514cf7184c25338fef7139ed92f021fcf26b133a844dd575b08344",
+    "0xab848feaf0a47b5dc8c38b10990ab91a4b64d42c90a2dc93be43139d881f6e3e",
+    "0x54dfddea913c4e210be7fd6332abf65f23817ebbfdbd49f458fbcd1ff0a10715",
+    "0xdb4fa2e14ebbde688a02a5591133188fdf9087d2611ff6fe14554240bfbb9094",
+    "0x1714e60cd2a3ced9afdb4640e14cdeb174606dafdc386bfb7c9522da5f7c8fe2",
+    "0xdfbe2a65480a249121b3b65158268b05b8a7cd100acfc4984cfe407de86772d9",
+    "0xc47c98a9390b075d153b9653336ddd74cd1464a5dea4dd224db0df43feafdde7",
+    "0xf1d7a7d94c74784bbffe5cc9c08397100fb69ae1d097df816b9799c16459486f",
+    "0x385244929be88e660530501b7719787cc21e3510bd9cd224aedeed6c03de94f5",
+    "0xc4073816e7145c3bb0547fdd334c44bf1c4bc336a64d16242f336c6f645e5638",
+    "0xe23e07751e1d2c68c965732ce4b4767ae7b557f73b41a9bc530ad12ec5b8dcff",
+    "0xf5a37a86de7a841d052e47d09bf7a6e71c524a227d9fea3c764770711ec39f00",
+    "0x16c399fcb4d8f16a48e1c80920125845fc8c44fd6eb53cd212f9c4c1998b60b1"
+  ],
+  "tools": "0xfaBdfb7F520CE01AeEC122f4B724729872597628"
+}

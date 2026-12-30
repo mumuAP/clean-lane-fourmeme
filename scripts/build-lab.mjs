@@ -9,7 +9,8 @@ export const exe = (name) =>
   fs.existsSync("tools/" + name + ".exe")
     ? path.resolve("tools/" + name + ".exe")
     : name;
-export function build() {
+export function build(extra = []) {
+  const requested = [...names, ...extra];
   fs.mkdirSync("tools/lab", { recursive: true });
   const dir = fs.mkdtempSync(path.resolve("tools/lab/compile-"));
   execFileSync(
@@ -98,7 +99,7 @@ export function build() {
   const compiled = {};
   for (const [file, contracts] of Object.entries(info.output.contracts)) {
     for (const [name, artifact] of Object.entries(contracts)) {
-      if (!names.includes(name)) continue;
+      if (!requested.includes(name)) continue;
       const meta = JSON.parse(artifact.metadata);
       for (const [key, entry] of Object.entries(meta.sources)) {
         assert.equal(
@@ -116,7 +117,7 @@ export function build() {
       };
     }
   }
-  assert(names.every((n) => compiled[n]));
+  assert(requested.every((n) => compiled[n]));
   compiled.PoseidonT3 = poseidon;
   for (const [name, c] of Object.entries(compiled)) {
     const size = c.deployedBytecode?.object ?? c.evm.deployedBytecode.object;

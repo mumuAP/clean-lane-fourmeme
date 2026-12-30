@@ -1,4 +1,5 @@
 // Read-only. Does not import the wallet or request a signature.
+import { verifyOpenFour } from "./verify-openfour.mjs";
 import fs from "node:fs";
 import { connect97 } from "./testnet-rpc.mjs";
 import { evidenceFile, verifyReceipts, verifySourcify } from "./evidence.mjs";
@@ -20,6 +21,8 @@ try {
       "PASS — chain 97, four exact matches and three independent decisions. No official Core registration.",
     );
   }
+  if (fs.existsSync("web/public/openfour-v2.json"))
+    await verifyOpenFour(provider);
 } finally {
   provider.destroy();
 }

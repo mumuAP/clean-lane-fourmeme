@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   encodeFunctionData,
   parseAbi,
@@ -111,6 +111,8 @@ type Order = {
   chainId: string;
 };
 export default function OnChain() {
+  const seen = useRef(new Set<string>());
+  const [reuse, warn] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [live, setLive] = useState<Snapshot>(),
     [busy, setBusy] = useState(""),
@@ -175,6 +177,12 @@ export default function OnChain() {
   async function prove(trade: boolean) {
     preview(undefined);
     const addr = trade ? await confirmWallet() : account || m.legs[0].trader;
+    const key = addr.toLowerCase();
+    warn(
+      seen.current.has(key) ||
+        m.legs.some((l) => l.trader.toLowerCase() === key),
+    );
+    seen.current.add(key);
     const checked = await state();
     setLive(checked);
     const input = buy(
@@ -317,7 +325,16 @@ export default function OnChain() {
       <p>
         <b>Public demo identity · no privacy.</b> Anyone can use this
         credential. All buyers share one allowance. Early window ends{" "}
-        {new Date(m.end * 1000).toUTCString()}.
+        {new Date(m.end * 1000).toUTCString()}.<br />
+        {reuse && (
+          <strong>
+            Address reused in this session or in the recorded trades.{" "}
+          </strong>
+        )}
+        {account && "Your connected wallet exposes its public history. "}
+        One identity links repeated buys. A distinctive amount can narrow the
+        crowd. This demo uses a round 100 CLV2 order. Published credentials
+        provide no anonymity, even with a matching root.
       </p>
       <div className="actions">
         <button

@@ -72,6 +72,7 @@ async function open(query = "") {
 try {
   await open();
   await see("6,699");
+  await see("9 synthetic members");
   await snap("launch");
   await click("On-chain");
   await see("OpenFour settlement");
@@ -79,6 +80,7 @@ try {
   assert.equal(await p.locator("#chain .evidence").count(), 4);
   await click("Verify a fresh proof");
   await see("Groth16 verified on chain 97");
+  await see("Address reused");
   await p.locator("#chain").screenshot({ path: "tools/lab/r3/onchain.png" });
   console.log("Chain 97 live receipts, root and fresh proof checked");
   if (!live) {

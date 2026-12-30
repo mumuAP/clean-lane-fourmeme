@@ -556,10 +556,17 @@ function App() {
   async function purchase(session: Session, i: number) {
     const amount = [6000, 4000, 1][i],
       addr = session.wallets[i].stealthAddress;
+    const rebuilt = tree(session.leaves);
+    if (
+      rebuilt.size < 8 ||
+      new Set(session.leaves).size !== session.leaves.length ||
+      rebuilt.root !== session.clean.root
+    )
+      throw Error("Unsafe clean set");
     const r = await prove(
       buy(
         session.id,
-        session.clean,
+        rebuilt,
         session.token,
         addr,
         BigInt(amount) * 10n ** 18n,
@@ -907,6 +914,13 @@ function App() {
           <section id="proof">
             <small>01 &nbsp; / &nbsp; GROTH16</small>
             <h2>Proof lab</h2>
+            <p className="fine">
+              <b>Privacy check · {s ? s.leaves.length : 9} synthetic members</b>
+              <br />
+              Reusing a wallet exposes its history. A repeated identity links
+              discounted buys even across wallets. An unusual exact amount can
+              identify an order by timing.
+            </p>
             <p>
               Prove membership for 6,000 {stock ? "4STOCK" : "LANE"} from wallet
               A and apply it to the local early-buy ledger at block 0.

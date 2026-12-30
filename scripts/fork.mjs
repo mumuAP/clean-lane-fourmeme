@@ -28,7 +28,7 @@ for (const url of [
 console.log(rpc || "SKIP: no testnet RPC");
 const result = spawnSync(
   existsSync("tools/forge.exe") ? "../tools/forge.exe" : "forge",
-  ["test", "--ffi", "--match-path", "test/CleanLaneOpenFourFork.t.sol", "-vv"],
+  ["test", "--ffi", "--match-path", "test/*OpenFourFork.t.sol", "-vv"],
   {
     cwd: "contracts",
     env: { ...process.env, LANE_RPC: rpc },

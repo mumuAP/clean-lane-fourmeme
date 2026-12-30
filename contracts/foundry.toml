@@ -12,3 +12,7 @@ fs_permissions = [{access="read",path="./test/fixtures"}]
 [fuzz]
 runs = 256
 
+[invariant]
+runs = 64
+depth = 16
+fail_on_revert = true

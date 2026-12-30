@@ -5,6 +5,6 @@ execFileSync(process.execPath, ["scripts/gen-fixtures.mjs"], {
 });
 execFileSync(
   existsSync("tools/forge.exe") ? "../tools/forge.exe" : "forge",
-  ["test", "--no-match-path", "test/CleanLaneOpenFourFork.t.sol", "-vv"],
+  ["test", "--no-match-path", "test/*OpenFourFork.t.sol", "-vv"],
   { cwd: "contracts", stdio: "inherit" },
 );

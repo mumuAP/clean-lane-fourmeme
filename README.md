@@ -47,6 +47,8 @@ The local fork checks the testnet quote token symbol and 18 decimals only. CLV2 
 
 ## What is real vs simulated
 
+Run `npm run simulate` for a [fixed-seed comparison of early fills](docs/SIMULATION.md). The result models CappedAccess under synthetic traffic.
+
 | Layer | Evidence and boundary |
 |---|---|
 | Browser | Semaphore identity, two depth-20 Groth16 circuits, snarkjs fullProve and verify, fresh ScopeLift ERC-5564 addresses and recipient checks. Private inputs stay in memory. |

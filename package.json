@@ -12,7 +12,8 @@
     "deploy:97": "node scripts/testnet.mjs --broadcast-97",
     "verify-set": "node scripts/verify-set.mjs",
     "rehearse:openfour": "node scripts/openfour.mjs",
-    "deploy:openfour": "node scripts/openfour.mjs --live97"
+    "deploy:openfour": "node scripts/openfour.mjs --live97",
+    "simulate": "node scripts/simulate.mjs"
   },
   "dependencies": {
     "@zk-kit/binary-merkle-root.circom": "2.0.0",

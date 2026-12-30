@@ -26,6 +26,7 @@ import { connect97 } from "./testnet-rpc.mjs";
 const kit = "tools/openfour/developer/fork-deploy",
   pin = "079a45e9c3358c9f357c84f336c7d915c9f0e9fc";
 const live = process.argv.includes("--live97");
+fs.mkdirSync("tools/lab", { recursive: true });
 const dir = live
   ? "tools/lab/openfour-live"
   : fs.mkdtempSync("tools/lab/openfour-local-");

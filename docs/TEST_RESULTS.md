@@ -1,5 +1,24 @@
 # Verification record
 
+## R3 · December 30, 2026
+
+Baseline d6158be and R3 used the same checked-in circuits and proving assets. All baseline commands passed before editing. Tests use public RPC and may depend on provider availability.
+
+| Check | Baseline | R3 |
+|---|---|---|
+| npm ci and npm --prefix web ci | Installed | Installed |
+| npm test | 9 JavaScript checks, 31 Solidity tests | 9 JavaScript checks, 45 Solidity tests including v2 fuzz and invariant coverage |
+| npm run test:fork | 1 local fork test | 2 local fork tests. Only v1 raises the tax ceiling. V2 checks exact and budget orders |
+| npm --prefix web run build | Passed | Passed |
+| npm run browser -- --no-snap | Existing walkthrough | Includes fresh proof via eth_call, quote preview with a simulated wallet, offline fallback and mobile checks. No wallet submission in browser tests |
+| npm run verify:live | Independent lab | Includes v2 code, receipts, source matches and spent quota |
+| npm run verify-set | — | 16 commitments checked against the active governor |
+| npm run rehearse:openfour | — | Local Anvil fork with test buyers, governance, issuance and sale |
+
+The pre-deployment rehearsal used 23,716,807 gas. At 0.1 gwei with 0.005000001 tBNB in gross payment and funding allowances, the 50% reserve brought the threshold to 0.01105752255 tBNB. The live run used 23,716,756 gas. The operator's balance moved from 0.0988094624 to 0.094352300313323753 tBNB including the second wallet's funding and net purchases. These figures describe the original launch, not a guarantee for a later fork.
+
+See [43 testnet transactions](MECHANISM.md#chain-97-receipts) and [self-review](SECURITY_REVIEW.md). The over-cap rejection was a simulation. No mainnet transactions, full migration, independent signer custody or third-party audit were tested.
+
 ## Independent deployment · December 29, 2026
 
 **PASS on chain 97.** [Addresses, source checks and transaction links](TESTNET.md) · [machine-readable snapshot](../web/public/testnet.json). Six contracts were deployed in blocks 151264462–151264514 and configured in block 151264541. All ten receipts succeeded. Gas used totaled 11,905,376. Fees totaled 0.0011905376 tBNB.

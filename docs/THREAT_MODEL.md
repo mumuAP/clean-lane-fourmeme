@@ -1,5 +1,13 @@
 # Threat model
 
+## R3 testnet boundary
+
+The developer-owned OpenFour deployment (created with the official fork-deploy kit) runs CappedFee on chain 97. The public demo uses 16 synthetic credentials. The list size does not measure anonymity or unique humans. The demo operator can reproduce the credentials, and anyone can spend another visitor's allocation. Proofs hide the witness in the protocol, but public demo secrets, timing, funding and order sizes make linkage practical. The on-chain badge requires at least three distinct early nullifiers and a closed window. The initial two member fills represent one nullifier.
+
+**Abuse and availability.** An issuer can sell or duplicate credentials, isolate a user, publish an unavailable list or admit bots. A valid new root immediately supersedes the previous root on activation. In-window stale or over-cap proofs reject explicitly, so a buyer must deliberately omit the proof to pay the public price in mode 0. Mode 1 denies proofless buys until expiry. A stalled list can therefore exclude honest buyers for the entire early window. V1's always-open policy avoids that denial at the cost of a possible high fee. Neither mode prevents front-running, resales or independent credentials.
+
+The following legacy analysis describes the v1 simulation and local fork unless explicitly marked v2.
+
 ## Goals and assets
 
 Protect the secret scalar, membership path, spending and viewing keys, integrity of the discount quota and one-time badge claims. The goal is private membership inside a published set. The buyer broadcasts a public order in the proposed integration. This is no guarantee of personhood, order secrecy or transaction anonymity.
@@ -30,16 +38,18 @@ The UI intentionally labels the local member and displays both identifiers toget
 
 ## ASP Governance & Anti-Censorship
 
-**Current implementation.** A single association set provider (ASP) acting as curator can rotate the clean-set root immediately. Each update emits a revision. A root remains admissible while the difference between the current revision and its last publication is less than the configured history (1 to 32). Rapid rotations can evict honest buyers. Republishing an old root can restore excluded credentials. The badge unlock delay has no effect on root activation.
+**V2 deployed controls.** The [governor](../contracts/src/v2/CleanSetGovernor.sol) counts distinct signer transactions. A proposal includes one vote. Two of three approvals start a 60-second delay, with at least 60 seconds between activations. One pending update is allowed and any signer may veto it. A single party controls all three test keys. One signer can block updates and a quorum can lie about a list. The contract requires a declared count of at least eight. Before proving, clients reconstruct the root and compare the count, version and digest against [the list](MECHANISM.md#list-format). Reject missing or mismatched data. A malicious RPC can misreport chain state.
 
-**Proposed controls for production.** These controls require a separate governance contract and an operating process.
+**V1 lab.** A single association set provider (ASP) acting as curator can rotate the clean-set root immediately. Each update emits a revision. A root remains admissible while the difference between the current revision and its last publication is less than the configured history (1 to 32). Rapid rotations can evict honest buyers. Republishing an old root can restore excluded credentials. The badge unlock delay has no effect on root activation.
+
+**Next milestone.** Replace demo custody and short delays with independent governance and an appeals process.
 
 1. Have five independent signers representing screeners, launch operators and user advocates. Require three approvals for each version. Publish the candidate root, commitment list, policy version, aggregate changes and a content hash. Keep personal screening records off-chain. Anyone can rebuild the tree and challenge discrepancies.
 2. Queue an approved update for 48 hours. Allow one pending update per launch. Keep the existing root active until the delay expires. Allow three signers to cancel a disputed version. A correction must restart the delay. Publish the initial set before the launch so buyers can check inclusion in advance.
 3. Accept private appeals during the delay and after activation. A buyer proves control of the affected commitment with a fresh challenge, without sending a secret or publishing a main wallet. Two reviewers independent of the original decision should respond within 24 hours. Publish a redacted outcome and put any corrected root through the same quorum. Unresolved cases can miss the early window.
 4. Monitor stalled updates, small sets, unusual exclusions and repeated roots. A quorum can collude, and delayed activation keeps some revoked credentials eligible. Neither the process nor a proof guarantees a fair list.
 
-**Worst case.** If the ASP withholds a path or falsely excludes a buyer, the buyer may omit the proof and use the ordinary public route. A stale or invalid proof also loses the discount. Show the total fee and obtain a buyer-defined payment ceiling before submission. At offset zero the modeled fee can reach 100% of the quote. Waiting for a lower tier is an option. The module leaves trading open, but liquidity, Core rules, slippage and network availability can still prevent execution.
+**V1 worst case.** If the ASP withholds a path or falsely excludes a buyer, the buyer may omit the proof and use the ordinary public route. A stale or invalid proof also loses the discount. Show the total fee and obtain a buyer-defined payment ceiling before submission. At offset zero the modeled fee can reach 100% of the quote. Waiting for a lower tier is an option. The module leaves trading open, but liquidity, Core rules, slippage and network availability can still prevent execution.
 
 ## Integration assumptions
 

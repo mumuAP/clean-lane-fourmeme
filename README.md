@@ -6,35 +6,31 @@
 
 ## BSC Testnet · chain 97
 
-**Four contracts verified, three successful decisions.** Run `npm ci` and `npm run verify:live` from the repository root to check bytecode, source matches and receipts without a wallet. The [independent lab](docs/TESTNET.md) evaluates fees at offset zero without settling a trade. Only the local fork runs the official OpenFour Core buy path. No official registration took place.
+**R3 runs on a developer-owned OpenFour deployment (created with the official fork-deploy kit).** Only the official owner can authorize official modules. This deployment has no official registration or endorsement. The published Pages site and demo-v2 video predate R3. Run this branch locally to see **On-chain**.
 
-| Contract or decision | Public evidence |
-|---|---|
-| CleanLaneVerifier | [`0xB6E8d094C24828C75908dC96f42A864FE3eb05df`](https://testnet.bscscan.com/address/0xB6E8d094C24828C75908dC96f42A864FE3eb05df) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0xB6E8d094C24828C75908dC96f42A864FE3eb05df) |
-| CleanLaneBadgeVerifier | [`0xE93c749918B2117c22A005353f2CDC150cF3d080`](https://testnet.bscscan.com/address/0xE93c749918B2117c22A005353f2CDC150cF3d080) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0xE93c749918B2117c22A005353f2CDC150cF3d080) |
-| CleanLaneTradeModule | [`0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A`](https://testnet.bscscan.com/address/0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A) |
-| CleanLaneCustomData | [`0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198`](https://testnet.bscscan.com/address/0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198) |
-| Eligible member · 1% | [`0x1f43fc9cb7cfe6081c962d28df59facb03122d155746315c3bd2dc652802d3e3`](https://testnet.bscscan.com/tx/0x1f43fc9cb7cfe6081c962d28df59facb03122d155746315c3bd2dc652802d3e3) |
-| New wallet over quota · 100% | [`0xf9263e2960ac785359a5d327928bf6dee97a0775bed057004005e1652ee505d9`](https://testnet.bscscan.com/tx/0xf9263e2960ac785359a5d327928bf6dee97a0775bed057004005e1652ee505d9) |
-| Expired root · 100% | [`0x001b6b24885c68a828f9c85a94e5653451a864f019a294887f23bbc6fb4df200`](https://testnet.bscscan.com/tx/0x001b6b24885c68a828f9c85a94e5653451a864f019a294887f23bbc6fb4df200) |
+[Addresses and receipts](docs/MECHANISM.md#chain-97-receipts) · [Preset](presets/clean-lane-v2.json) · [Self-review](docs/SECURITY_REVIEW.md) · [Legacy decision records](docs/TESTNET.md)
+
+Two wallets spent one credential's 10,000 CLV2 quota at 1%. A simulated extra order was rejected. A separate public buy paid 11% and a sale paid 1%. The 30-day window closes on January 29, 2027 UTC. Demo credentials are public and carry **no privacy**. Anyone can exhaust a shared quota. Read the current list, remaining quota and receipts before relying on a historical fill.
 
 ## Four.meme judging guide
 
-The [partner rubric](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) lists provisional weights. The demo and video above show the current published version, including the new panels.
+The [partner rubric](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) lists provisional weights. The checklist below applies to the R3 branch.
 
 | Criterion | Weight | Where to check |
 |---|---:|---|
 | Privacy & threat model | 30% | [ASP governance, false bans and fallback](docs/THREAT_MODEL.md#asp-governance--anti-censorship) and [proof inputs](circuits/cleanLane.circom) |
-| Ecosystem fit | 25% | [Six-slot validator](contracts/src/CleanLanePresetValidator.sol) and [OpenFour fork](contracts/test/CleanLaneOpenFourFork.t.sol) |
-| Innovation | 20% | [Shared quota across wallets](contracts/src/CleanLaneCustomData.sol) and [4STOCK use case](#stock-meme-4stock-compliant-early-access) |
-| Execution | 15% | [Reproducible checks](docs/TEST_RESULTS.md) and [independent evidence checks](scripts/evidence.mjs) |
-| UX | 10% | [Attack & Cheating Lab](web/main.tsx) and [desktop and mobile walkthrough](scripts/browser.mjs) |
+| Ecosystem fit | 25% | [v2 modules](contracts/src/v2/LaneV2.sol) and [settlement](docs/MECHANISM.md#chain-97-receipts) |
+| Innovation | 20% | [Shared quota across wallets](contracts/src/v2/LaneV2.sol) and [4STOCK use case](#stock-meme-4stock-compliant-early-access) |
+| Execution | 15% | [Reproducible checks](docs/TEST_RESULTS.md) and [independent evidence checks](scripts/verify-live.mjs) |
+| UX | 10% | [On-chain tab](web/OnChain.tsx) and [desktop and mobile walkthrough](scripts/browser.mjs) |
 
 A launch surcharge catches a regular buyer alongside a bot. Clean Lane lets buyers prove that a curator included their identity, without naming the member. Each trade reveals a token-scoped identifier. Moving to another wallet cannot reset the discount quota.
 
 ![Interactive launch fee simulator](screenshots/launch.png)
 
 ## One minute for judges
+
+Start with **On-chain**. Rebuild the list and check a fresh browser proof by RPC without signing. A chain 97 wallet is optional for an exact buy with a maximum payment. Snapshot mode disables live actions. The following walkthrough uses the separate v1 simulation.
 
 1. Move the block slider from zero to six and back. At zero the simulated 1 BNB curve quote costs 2 BNB unproven or 1.01 BNB with a valid proof.
 2. Generate an identity and try the flagged member. Generate a Clean Lane proof. Change the trader in the public inputs to see verification fail.
@@ -55,17 +51,11 @@ This synthetic example makes no legal eligibility or securities claim. It does n
 |---|---|
 | Browser | Semaphore identity, two depth-20 Groth16 circuits, snarkjs fullProve and verify, fresh ScopeLift ERC-5564 addresses and recipient checks. Private inputs stay in memory. |
 | Independent chain 97 lab | [Verified snapshot](web/public/testnet.json) · One operator relayed three proof-bound traders. The lab recorded fee decisions without transferring tokens. Recheck with `npm run verify:live`. |
-| CleanLaneVerifier | [`0xB6E8d094C24828C75908dC96f42A864FE3eb05df`](https://testnet.bscscan.com/address/0xB6E8d094C24828C75908dC96f42A864FE3eb05df) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0xB6E8d094C24828C75908dC96f42A864FE3eb05df) |
-| CleanLaneBadgeVerifier | [`0xE93c749918B2117c22A005353f2CDC150cF3d080`](https://testnet.bscscan.com/address/0xE93c749918B2117c22A005353f2CDC150cF3d080) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0xE93c749918B2117c22A005353f2CDC150cF3d080) |
-| CleanLaneTradeModule | [`0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A`](https://testnet.bscscan.com/address/0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0xa1578d0c30ec4047cA72c5B6b76b21e872C5Dd0A) |
-| CleanLaneCustomData | [`0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198`](https://testnet.bscscan.com/address/0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198) · [Sourcify exact_match](https://sourcify.dev/server/v2/contract/97/0x49Bdaf24d4E43D04172B8aBF84d9410B2C2fD198) |
-| Eligible member · 1% | [`0x1f43fc9cb7cfe6081c962d28df59facb03122d155746315c3bd2dc652802d3e3`](https://testnet.bscscan.com/tx/0x1f43fc9cb7cfe6081c962d28df59facb03122d155746315c3bd2dc652802d3e3) |
-| New wallet over quota · 100% | [`0xf9263e2960ac785359a5d327928bf6dee97a0775bed057004005e1652ee505d9`](https://testnet.bscscan.com/tx/0xf9263e2960ac785359a5d327928bf6dee97a0775bed057004005e1652ee505d9) |
-| Expired root · 100% | [`0x001b6b24885c68a828f9c85a94e5653451a864f019a294887f23bbc6fb4df200`](https://testnet.bscscan.com/tx/0x001b6b24885c68a828f9c85a94e5653451a864f019a294887f23bbc6fb4df200) |
-| Local fork | Forge runs the official testnet bytecode at the original addresses. Local-only owners authorize modules, signer and fee limit. The fork itself publishes no transactions. |
+| Chain 97 v2 | [Real CLV2 settlement](docs/MECHANISM.md). Proof verification and over-cap simulation use read-only calls. Only CappedFee is deployed. The demo operator controls all three governor signers. |
+| Local fork | Forge runs the official testnet bytecode at the original addresses. Local-only owners authorize modules and signer. Only the v1 test raises the fee ceiling. V2 keeps 1,000 bps. The fork itself publishes no transactions. |
 | Simulation | Synthetic identities, exclusion labels, token identifier, quotes, accounting, graduation and badge ledger. No wallet, persistent database, relay, token purchase or Announcer call. |
 
-## OpenFour integration
+## Legacy v1 integration on a local fork
 
 We copied the Bonding V1 preset on a direct BSC Testnet fork and replaced Trade (slot 3) and CustomData (slot 5). Core anti-sniper is disabled. On buys the module subtracts both base components (50 + 50 bps here) from the target, floored at zero. The unproven totals are **100%, 50%, 25%, 15%, 10%, 5%, 1%** across offsets 0 through 6+. A valid in-cap proof removes the FeeTier. Malformed and over-cap proofs fall back to the normal wall. Sells have no surcharge.
 
@@ -98,11 +88,13 @@ npm --prefix web ci
 npm test
 npm run test:fork
 npm --prefix web run build
-npm run browser
+npm run browser -- --no-snap
+npm run verify-set
+npm run verify:live
 npm --prefix web run preview
 ```
 
-The browser smoke test starts a loopback server and uses installed Chrome or Edge. The fork harness reads public chain 97 state and enables Forge FFI for the reviewed Node fixture script. No keys or .env files are required. Unit tests regenerate the public fixture. Run npm run build:zk only to generate a new setup, then regenerate fixtures, rebuild and retest. The demo uses the checked-in WASM and proving keys.
+For a local launch rehearsal see [pinned prerequisites](docs/MECHANISM.md#reproduce-without-signing). The browser smoke test starts a loopback server and uses installed Chrome or Edge. The fork harness reads public chain 97 state and enables Forge FFI for the reviewed Node fixture script. No keys or .env files are required. Unit tests regenerate the public fixture. The demo uses the checked-in WASM and proving keys.
 
 ## Deployment
 
@@ -112,7 +104,7 @@ The main branch workflow installs the web lockfile, checks TypeScript, builds wi
 
 The author also built Veil Agent Pay (Zama) and AnomaPay Agent Desk (AnomaPay) for this hackathon. Clean Lane was written separately and shares no code with them.
 
-The author's track survey counted roughly nine sealed-bid or commit-reveal entries. Such designs hide bids until reveal, when a participant may still choose to abort. Juice combines ZK eligibility, holding tiers, fee discounts and Nym. Clean Lane focuses on the launch surcharge. A curator screens known clusters and insiders. The module reproduces the seven target rates, limits discounted volume across ERC-5564 addresses and uses a separate badge domain. Address rotation makes address-only tracking harder. A bot reading the trading nullifier can still group discounted buys within a launch.
+The author's track survey counted roughly nine sealed-bid or commit-reveal entries. Such designs hide bids until reveal, when a participant may still choose to abort. Juice combines ZK eligibility, holding tiers, fee discounts and Nym. Clean Lane focuses on the launch surcharge. A curator screens known clusters and insiders. The v1 module reproduces the seven target rates, limits discounted volume across ERC-5564 addresses and uses a separate badge domain. Address rotation makes address-only tracking harder. A bot reading the trading nullifier can still group discounted buys within a launch.
 
 ## Credits and licensing
 

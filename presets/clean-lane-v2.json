@@ -1,0 +1,88 @@
+{
+  "id": "clean-lane-v2",
+  "name": "Clean Lane V2",
+  "description": "Testnet capped fees",
+  "version": "2.0.0",
+  "presetId": "202701160097",
+  "validator": {
+    "contract": "LaneValidatorV2",
+    "args": [
+      "0x737479Ff0c564Acd8FF184b1d9CBe03df44a6aE3",
+      "0x50718Cd78E390aB526d9B79a661418B594b778b3",
+      [
+        "202701160097",
+        "Clean Lane V2",
+        "Testnet capped fees",
+        "2.0.0",
+        true,
+        true,
+        "0xD8590b6914d4D60FcCfe08A2087B9A3d3F2d6A70",
+        "0x48f90f4115ab8ef5e9e882e46964405e86bb62323d676b602350fc8baef2637e",
+        "0x3e7c54e066dccd796d82c61050797d9b41fc573ce6b95b1968fb6e21c9df315b",
+        "0x0e4ee145a2864ef2ac97032a3c00ed121816998110d1cf364770093ce952cb47",
+        "0xe085bfb16347aae6f98e4c80ec552094f672c5fd64a908df455dc271e396de54",
+        "0x61ebdadb977338830566ff8b1ab173b121e652b69074c64dc393c15c91dc6f06",
+        "0x2b5b4abf986db939c949935971f5f7455d608538c86cb2537b616ef1755b7d47",
+        "0xbb378f91cac8248a0f3766e02f8d5d85257c03be943dd1b79bee161a49a5c493",
+        "0xb4710385ddc0205848712b3eA7a23Ad93E508f47"
+      ],
+      "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
+      "0xCe55EF03517Ce868950fbCeec683BCfE573335A2"
+    ]
+  },
+  "tokenImpl": {
+    "reuse": "fork"
+  },
+  "modules": {
+    "token": {
+      "keySource": "module.token.standard",
+      "reuse": true
+    },
+    "vault": {
+      "keySource": "module.vault.standard",
+      "reuse": true
+    },
+    "curve": {
+      "keySource": "module.curve.bonding",
+      "reuse": true
+    },
+    "trade": {
+      "contract": "LaneTradeV2",
+      "keySource": "module.trade.clean_lane_v2"
+    },
+    "migrate": {
+      "keySource": "module.migrate.bonding",
+      "reuse": true
+    },
+    "customData": {
+      "contract": "LaneDataV2",
+      "keySource": "module.data.clean_lane_v2"
+    }
+  },
+  "create": {
+    "name": "Clean Lane Demo",
+    "symbol": "CLV2",
+    "tokenUri": "",
+    "maxSupply": "1000000",
+    "saleAmount": "800000",
+    "raiseAmount": "0.1",
+    "quoteAsset": "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
+    "curve": {},
+    "trade": {
+      "mode": "0",
+      "duration": "2592000"
+    },
+    "migrate": {},
+    "customData": {
+      "supply": "1000000000000000000000000",
+      "curator": "0xCe55EF03517Ce868950fbCeec683BCfE573335A2",
+      "recipient": "0xb4710385ddc0205848712b3eA7a23Ad93E508f47",
+      "minBuyers": "3"
+    }
+  },
+  "loop": {
+    "buyAmount": "100",
+    "sellAmount": "50",
+    "sell": true
+  }
+}

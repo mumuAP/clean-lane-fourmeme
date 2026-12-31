@@ -10,7 +10,10 @@ const Chain = lazy(() => import("./OnChain"));
 const base = import.meta.env.BASE_URL;
 const repo = "https://github.com/mumuAP/clean-lane-fourmeme";
 const doc = "https://github.com/four-meme-community/openfour-docs";
-const demo = new URLSearchParams(location.search).get("demo");
+const params = new URLSearchParams(location.search);
+const demo = params.get("demo");
+// Judges land on the live testnet page; the guided tour and ?view=sim open the simulation.
+const startOnChain = !demo && params.get("view") !== "sim";
 const ladder = [100, 50, 25, 15, 10, 5, 1];
 const signals = [
   "nullifierHash",
@@ -133,7 +136,7 @@ function Chart({ block, set }: { block: number; set: (b: number) => void }) {
   );
 }
 function App() {
-  const [onChain, view] = useState(false);
+  const [onChain, view] = useState(startOnChain);
   const [stock, setStock] = useState(false);
   const [s, setS] = useState<Session>(),
     [result, setResult] = useState<Result>(),

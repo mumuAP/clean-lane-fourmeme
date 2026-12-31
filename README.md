@@ -14,7 +14,20 @@ Two wallets spent one credential's 10,000 CLV2 quota at 1%. A simulated extra or
 
 ## For judges
 
-**Quick path without a wallet:** open the [live site](https://mumuap.github.io/clean-lane-fourmeme/), choose **On-chain**, rebuild the published list, generate and check a fresh proof, and read the current quota. Or watch the [2:33 demo video](https://mumuap.github.io/clean-lane-fourmeme/demo-v3.mp4).
+**Quick path without a wallet (about two minutes):** open the [live site](https://mumuap.github.io/clean-lane-fourmeme/). It now opens the **On-chain** page directly (the simulation is still available under **Simulation** or at [`?view=sim`](https://mumuap.github.io/clean-lane-fourmeme/?view=sim)).
+
+1. Read the three live counters: clean-set members with the root checked against governance, the remaining shared quota, and the governance queue.
+2. Press **Run judge checks**. The page generates proofs in your browser and asks BSC testnet, through read-only `eth_call`s, what OpenFour would charge right now:
+   - a public buy of 100 CLV2 without a proof pays the current surcharge (about 11% while the window is open);
+   - a fresh proof from public demo identity #2 pays the 1% base fee;
+   - the same proof submitted by a different trader is rejected;
+   - a valid proof from public demo identity #1, which already spent its 10,000 CLV2 quota, is rejected;
+   - a malformed proof is rejected.
+
+   Each row also reports a simulated Core buy. Nothing is signed or sent.
+3. Open the four recorded trade receipts below the checks.
+
+Or watch the [2:33 demo video](https://mumuap.github.io/clean-lane-fourmeme/demo-v3.mp4), which shows the earlier On-chain page without the judge checks.
 
 The sections below follow the [Four.meme partner rubric](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon), whose weights are provisional, in descending order of weight.
 
@@ -48,7 +61,7 @@ The sections below follow the [Four.meme partner rubric](https://www.hackquest.i
 
 ### 5. User experience — 10%
 
-- The [live On-chain page](https://mumuap.github.io/clean-lane-fourmeme/) lets judges read chain state and verify a proof without connecting a wallet. A BSC testnet wallet is optional for previewing a buy with a maximum payment. If the RPC is unavailable, the page shows a labeled snapshot and disables live actions ([source](web/OnChain.tsx)).
+- The [live site](https://mumuap.github.io/clean-lane-fourmeme/) opens on the On-chain page, where judges can read chain state, verify a proof and run the five [judge checks](#for-judges) without connecting a wallet. A BSC testnet wallet is optional for previewing a buy with a maximum payment. If the RPC is unavailable, the page shows a labeled snapshot and disables live actions ([source](web/OnChain.tsx)).
 - Before generating a proof, the page warns about privacy leaks such as reused addresses and distinctive amounts. Buyers who lack a proof, or who were wrongly excluded, can still use the public fee route in CappedFee mode or wait until the window ends.
 - The [guided tour](https://mumuap.github.io/clean-lane-fourmeme/?demo=step) and [one-minute walkthrough](#one-minute-for-judges) use the synthetic simulator. The [2:33 video](https://mumuap.github.io/clean-lane-fourmeme/demo-v3.mp4) shows the release.
 

@@ -227,9 +227,10 @@ export function EvidencePanel() {
       </div>
       <h2>Live Testnet Evidence</h2>
       <p>
-        Independent contract decisions use a fixed launch offset and no token
-        settlement. Only the local fork exercises the official OpenFour Core. No
-        official registration is claimed.
+        Earlier v1 records: independent contract decisions at a fixed launch
+        offset, with no token settlement. The later CLV2 launch settled real
+        test trades on our developer-owned OpenFour deployment; open the
+        On-chain tab to read them live. No official registration is claimed.
       </p>
       {error ? (
         <em>Unable to load the evidence file. No verification claim.</em>

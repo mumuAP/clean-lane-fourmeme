@@ -49,9 +49,15 @@ p.on("console", (msg) => {
   if (msg.type() === "error")
     errors.push("console " + msg.text().slice(0, 140));
 });
-p.on("requestfailed", (req) =>
-  errors.push("request " + req.url().split("/").pop().slice(0, 60)),
-);
+p.on("requestfailed", (req) => {
+  // Leaving the On-chain view cancels its in-flight read-only RPC requests.
+  if (
+    /bsc-testnet/.test(req.url()) &&
+    req.failure()?.errorText === "net::ERR_ABORTED"
+  )
+    return;
+  errors.push("request " + req.url().split("/").pop().slice(0, 60));
+});
 p.on("response", (res) => {
   const name = res.url().split("/").pop();
   if (/\.(wasm|zkey)$/.test(name)) assets[name] = res.status();
@@ -70,7 +76,20 @@ async function open(query = "") {
   await see("Anti-sniper fees");
 }
 try {
-  await open();
+  // The home page now opens the live On-chain view for judges.
+  {
+    const res = await p.goto(url, { waitUntil: "load", timeout: 100000 });
+    assert.equal(res.status(), 200);
+    await see("OpenFour settlement");
+    assert.equal(
+      await p
+        .getByRole("button", { name: "On-chain", exact: true })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+    console.log("Home opens the On-chain view");
+  }
+  await open("?view=sim");
   await see("6,699");
   await see("9 synthetic members");
   await snap("launch");
@@ -87,6 +106,24 @@ try {
     await p.setViewportSize({ width: 1440, height: 960 });
   }
   console.log("Chain 97 live receipts, root and fresh proof checked");
+  await click("Run judge checks");
+  await p
+    .locator("#chain [role=status]")
+    .filter({ hasText: /read-only checks finished|unavailable|failed|rejected/i })
+    .waitFor();
+  {
+    const rows = p.locator("#judge-checks .row");
+    assert.equal(await rows.count(), 5);
+    const results = await rows.locator("code").allInnerTexts();
+    console.log("Judge checks:", results.join(" | "));
+    assert.match(results[0], /^\d+\.\d\d% fee$/);
+    assert.match(results[1], /^\d+\.\d\d% fee$/);
+    assert(parseFloat(results[1]) < parseFloat(results[0]));
+    assert.deepEqual(results.slice(2), ["Rejected", "Rejected", "Rejected"]);
+    const text = await p.locator("#judge-checks").innerText();
+    assert.equal((text.match(/Simulated Core buy succeeds/g) || []).length, 2);
+    assert.equal((text.match(/Simulated Core buy reverts/g) || []).length, 3);
+  }
   if (!live) {
     // Test the read-only wallet preview using an address only. Never sign or send.
     const launch = JSON.parse(fs.readFileSync("web/public/openfour-v2.json"));
@@ -246,7 +283,7 @@ try {
   await p.getByRole("button", { name: "Reset", exact: true }).click();
   await see("1 / 6");
   await p.setViewportSize({ width: 390, height: 844 });
-  await open();
+  await open("?view=sim");
   await click("Generate identity");
   await p.evaluate(() => window.scrollTo(0, 0));
   await snap("mobile");

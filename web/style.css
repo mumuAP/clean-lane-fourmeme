@@ -719,3 +719,23 @@ footer div {
   color: var(--mint);
   overflow-wrap: anywhere;
 }
+#judge-checks .row {
+  align-items: flex-start;
+}
+#judge-checks .row > span {
+  flex: 1;
+  min-width: 0;
+}
+#judge-checks .row > code {
+  flex: none;
+  white-space: nowrap;
+}
+#judge-checks .row small {
+  letter-spacing: normal;
+}
+@media (max-width: 580px) {
+  #judge-checks .row {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

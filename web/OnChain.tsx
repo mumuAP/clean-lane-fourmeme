@@ -110,6 +110,22 @@ type Order = {
   gas: bigint;
   chainId: string;
 };
+
+const JUDGE_TRADER = "0x000000000000000000000000000000000000dEaD";
+const JUDGE_OTHER = "0x000000000000000000000000000000000000bEEF";
+type Check = {
+  label: string;
+  detail: string;
+  result: string;
+  ok: boolean | null;
+};
+const pct = (fee: bigint, curve: bigint) =>
+  curve === 0n ? null : Number((fee * 10000n) / curve) / 100;
+const tnbnb = (v: bigint) =>
+  Number(formatEther(v)).toLocaleString("en-US", {
+    useGrouping: false,
+    maximumSignificantDigits: 4,
+  });
 export default function OnChain() {
   const seen = useRef(new Set<string>());
   const [reuse, warn] = useState(false);
@@ -119,7 +135,8 @@ export default function OnChain() {
     [note, report] = useState(""),
     [account, setAccount] = useState(""),
     [order, preview] = useState<Order>(),
-    [tx, setTx] = useState("");
+    [tx, setTx] = useState(""),
+    [checks, setChecks] = useState<Check[]>();
   async function run(label: string, work: () => Promise<void>) {
     setBusy(label);
     report("");
@@ -240,6 +257,154 @@ export default function OnChain() {
     preview({ account: addr, max, cost, fee, data, gas, chainId: "0x61" });
     report("Simulation passed. Review the quote before opening your wallet.");
   }
+
+  // Read-only judge checks: quotes come from OpenFour Tools via eth_call and
+  // buys are simulated with eth_call. Nothing is signed or sent.
+  async function judgeChecks() {
+    setChecks(undefined);
+    const checked = await state();
+    setLive(checked);
+    const path = import.meta.env.BASE_URL + "zk/cleanLane";
+    const proveAs = async (identity: number, trader: string, amount: bigint) => {
+      const input = buy(
+        demoIdentity(identity),
+        checked.clean,
+        BigInt(m.token),
+        trader,
+        amount,
+      );
+      const { proof, publicSignals } = await groth16.fullProve(
+        input,
+        path + ".wasm",
+        path + "_final.zkey",
+      );
+      const args = JSON.parse(
+        "[" + (await groth16.exportSolidityCallData(proof, publicSignals)) +"]",
+      );
+      if (
+        !(await read(
+          legacy.contracts.CleanLaneVerifier.address,
+          "verifyProof",
+          args,
+        ))
+      )
+        throw Error("Verifier rejected a freshly generated proof.");
+      return encodeAbiParameters(
+        parseAbiParameters("uint256[2],uint256[2][2],uint256[2],uint256[7]"),
+        args,
+      );
+    };
+    const quote = async (trader: string, amount: bigint, payload: string) => {
+      const [curve, fee, pays, , got] = (await read(m.tools, "estimateBuy", [
+        m.token,
+        trader,
+        amount,
+        0n,
+        payload,
+      ])) as bigint[];
+      return { curve, fee, pays, got, rate: pct(fee, curve) };
+    };
+    // Returns "succeeds", "reverts" or "unconfirmed" so an RPC failure is
+    // never reported as a contract rejection.
+    const simulateBuy = async (
+      trader: string,
+      amount: bigint,
+      payload: string,
+      value: bigint,
+    ) => {
+      const data = code("buy", [m.token, amount, value, 0n, payload]);
+      for (const url of rpcUrls) {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              jsonrpc: "2.0",
+              id: 1,
+              method: "eth_call",
+              params: [
+                { from: trader, to: m.core, value: toHex(value), data },
+                "latest",
+              ],
+            }),
+            signal: AbortSignal.timeout(6500),
+          });
+          const body = await res.json();
+          if (body.result != null) return "succeeds";
+          if (
+            body.error &&
+            /revert/i.test(String(body.error.message) + String(body.error.data))
+          )
+            return "reverts";
+        } catch {}
+      }
+      return "unconfirmed";
+    };
+    const out: Check[] = [];
+    const pub = await quote(JUDGE_TRADER, unit, "0x");
+    const pubOk = await simulateBuy(JUDGE_TRADER, unit, "0x", pub.pays * 2n);
+    out.push({
+      label: "Public buy, no proof, 100 CLV2",
+      detail: `OpenFour quotes ${tnbnb(pub.pays)} tBNB including a ${tnbnb(pub.fee)} tBNB fee. Simulated Core buy ${pubOk}.`,
+      result: pub.rate === null ? "Rejected" : pub.rate.toFixed(2) + "% fee",
+      ok: pub.rate === null ? false : null,
+    });
+    const member = await proveAs(1, JUDGE_TRADER, unit);
+    const mem = await quote(JUDGE_TRADER, unit, member);
+    const memSim = await simulateBuy(JUDGE_TRADER, unit, member, mem.pays * 2n);
+    const memOk = mem.curve > 0n && memSim === "succeeds";
+    out.push({
+      label: "Clean-set member, fresh proof, 100 CLV2",
+      detail: `Proof generated in this browser for public demo identity #2 and bound to the trader and amount. OpenFour quotes ${tnbnb(mem.pays)} tBNB including a ${tnbnb(mem.fee)} tBNB fee. Simulated Core buy ${memSim}.`,
+      result: mem.rate === null ? "Rejected" : mem.rate.toFixed(2) + "% fee",
+      ok: memOk,
+    });
+    const moved = await quote(JUDGE_OTHER, unit, member);
+    const movedSim = await simulateBuy(
+      JUDGE_OTHER,
+      unit,
+      member,
+      (mem.pays || pub.pays) * 2n,
+    );
+    out.push({
+      label: "Same proof submitted by a different trader",
+      detail: `The proof names its trader, so copying it to another address does not carry the discount. Simulated Core buy ${movedSim}.`,
+      result: moved.curve === 0n ? "Rejected" : "Accepted",
+      ok: moved.curve === 0n,
+    });
+    const spent = await proveAs(0, JUDGE_TRADER, unit);
+    const ex = await quote(JUDGE_TRADER, unit, spent);
+    const exSim = await simulateBuy(
+      JUDGE_TRADER,
+      unit,
+      spent,
+      (mem.pays || pub.pays) * 2n,
+    );
+    out.push({
+      label: "Valid proof from the identity that spent its quota",
+      detail: `Public demo identity #1 bought 6,000 + 4,000 CLV2 in the recorded trades. Its proof still verifies, but the shared 10,000 CLV2 quota is used up. Simulated Core buy ${exSim}.`,
+      result: ex.curve === 0n ? "Rejected" : "Accepted",
+      ok: ex.curve === 0n,
+    });
+    const junk = "0x" + "11".repeat(480);
+    const bad = await quote(JUDGE_TRADER, unit, junk);
+    const badSim = await simulateBuy(
+      JUDGE_TRADER,
+      unit,
+      junk,
+      (mem.pays || pub.pays) * 2n,
+    );
+    out.push({
+      label: "Malformed proof",
+      detail: `Random bytes in place of a proof do not earn the discount. Simulated Core buy ${badSim}.`,
+      result: bad.curve === 0n ? "Rejected" : "Accepted",
+      ok: bad.curve === 0n,
+    });
+    setChecks(out);
+    report(
+      "Five read-only checks finished on chain 97. No wallet, signature or transaction.",
+    );
+  }
   async function send() {
     if (!order || order.account !== (await confirmWallet()))
       throw Error("Refresh the quote.");
@@ -296,6 +461,16 @@ export default function OnChain() {
           Refresh
         </button>
       </div>
+      <div className="trace" id="judge-path">
+        <b>For judges · about two minutes, no wallet</b>
+        <p className="fine">
+          1. The three counters show the live clean set, the remaining shared
+          quota and the governance queue. 2. Press <b>Run judge checks</b> to
+          compare a public buy, a member buy, a copied proof, an exhausted
+          identity and a malformed proof, all by read-only calls. 3. The
+          receipts below are the recorded testnet trades.
+        </p>
+      </div>
       <div className="evidenceCounts">
         <div>
           <strong>{live ? live.clean.size : list.commitments.length}</strong>
@@ -339,6 +514,12 @@ export default function OnChain() {
       <div className="actions">
         <button
           disabled={!!busy || !live}
+          onClick={() => run("Running read-only checks", judgeChecks)}
+        >
+          Run judge checks
+        </button>
+        <button
+          disabled={!!busy || !live}
           onClick={() => run("Proving and checking", () => prove(false))}
         >
           Verify a fresh proof
@@ -379,6 +560,27 @@ export default function OnChain() {
           >
             Confirm testnet buy
           </button>
+        </div>
+      )}
+      {checks && (
+        <div className="trace" id="judge-checks">
+          <b>Judge checks · read-only eth_call on BSC testnet</b>
+          <p className="fine">
+            Each quote is what OpenFour Tools returns right now for a buyer
+            address that holds no CLV2. A rejected proof makes the quote zero in
+            this deployment, so the simulated buy is the second check. Nothing
+            is signed or sent.
+          </p>
+          {checks.map((c) => (
+            <div className="row" key={c.label}>
+              <span>
+                <b>{c.label}</b>
+                <br />
+                <small>{c.detail}</small>
+              </span>
+              <code>{c.result}</code>
+            </div>
+          ))}
         </div>
       )}
       <p role="status">{busy || note}</p>

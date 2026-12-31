@@ -2,7 +2,7 @@
 
 **A 1% early-buy fee for verified clean-set members, up to 1% of supply per identity.** A Four.meme / OpenFour entry for Private Moves, Public Memes in the BNB Chain Privacy Hackathon.
 
-[Launch demo](https://mumuap.github.io/clean-lane-fourmeme/) · [Demo video v3](https://mumuap.github.io/clean-lane-fourmeme/demo-v3.mp4) · [Earlier demo video v2](https://mumuap.github.io/clean-lane-fourmeme/demo-v2.mp4) · [Earlier demo video v1](https://mumuap.github.io/clean-lane-fourmeme/demo.mp4) · [Guided tour](https://mumuap.github.io/clean-lane-fourmeme/?demo=step) · [Threat model](docs/THREAT_MODEL.md) · [Test evidence](docs/TEST_RESULTS.md)
+[For judges](#for-judges) · [How Clean Lane differs](#how-clean-lane-differs) · [Launch demo](https://mumuap.github.io/clean-lane-fourmeme/) · [Demo video v3](https://mumuap.github.io/clean-lane-fourmeme/demo-v3.mp4) · [Earlier demo video v2](https://mumuap.github.io/clean-lane-fourmeme/demo-v2.mp4) · [Earlier demo video v1](https://mumuap.github.io/clean-lane-fourmeme/demo.mp4) · [Guided tour](https://mumuap.github.io/clean-lane-fourmeme/?demo=step) · [Threat model](docs/THREAT_MODEL.md) · [Test evidence](docs/TEST_RESULTS.md)
 
 ## BSC Testnet · chain 97
 
@@ -12,17 +12,60 @@
 
 Two wallets spent one credential's 10,000 CLV2 quota at 1%. A simulated extra order was rejected. A separate public buy paid 11% and a sale paid 1%. The 30-day window closes on January 29, 2027 UTC. Demo credentials are public and carry **no privacy**. Anyone can exhaust a shared quota. Read the current list, remaining quota and receipts before relying on a historical fill.
 
-## Four.meme judging guide
+## For judges
 
-The [partner rubric](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) lists provisional weights. The checklist below applies to the current R3 release on the published site.
+**Quick path without a wallet:** open the [live site](https://mumuap.github.io/clean-lane-fourmeme/), choose **On-chain**, rebuild the published list, generate and check a fresh proof, and read the current quota. Or watch the [2:33 demo video](https://mumuap.github.io/clean-lane-fourmeme/demo-v3.mp4).
 
-| Criterion | Weight | Where to check |
-|---|---:|---|
-| Privacy & threat model | 30% | [ASP governance, false bans and fallback](docs/THREAT_MODEL.md#asp-governance--anti-censorship) and [proof inputs](circuits/cleanLane.circom) |
-| Ecosystem fit | 25% | [v2 modules](contracts/src/v2/LaneV2.sol) and [settlement](docs/MECHANISM.md#chain-97-receipts) |
-| Innovation | 20% | [Shared quota across wallets](contracts/src/v2/LaneV2.sol) and [4STOCK use case](#4stock-quote-scenario) |
-| Execution | 15% | [Reproducible checks](docs/TEST_RESULTS.md) and [independent evidence checks](scripts/verify-live.mjs) |
-| UX | 10% | [On-chain tab](web/OnChain.tsx) and [desktop and mobile walkthrough](scripts/browser.mjs) |
+The sections below follow the [Four.meme partner rubric](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon), whose weights are provisional, in descending order of weight.
+
+### 1. Privacy and threat model — 30%
+
+- **What stays private:** a Groth16 proof generated in the browser shows membership in the clean set without revealing which member commitment was used. The proof is bound to the token, trader, chain and requested amount. Each discounted identity has a public token-scoped nullifier. See the [membership circuit](circuits/cleanLane.circom) and [privacy and observer table](docs/THREAT_MODEL.md#what-stays-private--who-sees-what--how-anyone-verifies).
+- **Public data and limits:** trader addresses, amounts, fees and timing are public. Repeated nullifiers link discounted buys within a launch. The 16 demo credentials are public and provide no anonymity. The curator decides who is included, and one credential does not guarantee one person.
+- **Governance:** list changes need 2 of 3 approvals and a delay; a pending change can be cancelled. On-chain evidence: [proposal](https://testnet.bscscan.com/tx/0xaf28eefc6daedd4cc440ca0099f4a5f9a9877a94f3a45848f25f28b0b69169a8), [second approval](https://testnet.bscscan.com/tx/0xc7d9cf321d62bb43ba9dd12519987b2d346f86f78de0f9e9d41180bf1446b033), [activation after delay](https://testnet.bscscan.com/tx/0xd707134f4c021b76667e22299b8b41592345bd90123e2586f4c0ba0f55c5ee8c). `npm run verify-set` rebuilds the [published list](web/public/clean-set.json) and checks it against the chain. See [governance, false bans and fallback](docs/THREAT_MODEL.md#asp-governance--anti-censorship). One test operator controls all three signers in this demo.
+
+### 2. Ecosystem fit for Four.meme and BNB Chain — 25%
+
+- **Target users:** Four.meme / OpenFour launch creators who want to deter snipers while keeping early buys affordable for screened community members, and those community buyers.
+- **Integration:** CLV2 replaces only the Trade and CustomData slots of the standard OpenFour Bonding preset, keeping the standard token, vault, bonding curve and migration modules. The public surcharge stays within the default 10% module fee ceiling. See the [preset](presets/clean-lane-v2.json) and [mechanism](docs/MECHANISM.md).
+- **BSC testnet settlement:** [CLV2 launch](https://testnet.bscscan.com/tx/0x5fb343befe0a2be9e1c8d6a4596f779d2562fae56d369652b412215d7ff04818), [wallet A: 6,000 at 1%](https://testnet.bscscan.com/tx/0x4dbd6626f077c308d2b27f7e76f6eee3b54bb73b4bc2e8c1351684f523ec0834), [wallet B, same identity: 4,000 at 1%](https://testnet.bscscan.com/tx/0x896ef223fa2701d4107aca7f473c493507ed416baa666e5e45dee58c8ec76521), [public buy: 100 at 11%](https://testnet.bscscan.com/tx/0xf2b79a4ca19bb48789dda8b9887637b45140ed51f4231fdda754bea1aa2cb8a5), [sale: 50 at 1%](https://testnet.bscscan.com/tx/0x71f6350d40d3386296269484729339ee5a4593babdd44b760683383892611d37). These are real transfers of test assets on our developer-owned OpenFour deployment. Using the official OpenFour Core would require the official owner to register the modules.
+- Separate local fork tests also run the modules against the official BSC testnet OpenFour bytecode ([test results](docs/TEST_RESULTS.md)). Stock-meme support is currently a [synthetic 4STOCK scenario](#4stock-quote-scenario).
+
+### 3. Innovation — 20%
+
+- Instead of applying the same launch surcharge to every buyer, members pay the 1% base fee, while anyone else can still buy at a declining surcharge in the deployed **CappedFee** mode. An issuer can instead choose **CappedAccess**, which requires a proof during the early window; this mode is implemented but not deployed.
+- Each identity can split one quota of 1% of supply across several purchases and wallet addresses. The contract records actual fills, and selling does not restore the quota ([contract](contracts/src/v2/LaneV2.sol)). The window is configurable from 60 seconds to 45 days.
+- See [how Clean Lane differs](#how-clean-lane-differs) from other projects in this track. The membership proof builds on existing Semaphore and Groth16 techniques.
+- In a [synthetic simulation](docs/SIMULATION.md) of 1,000 rounds, bots received 33.242% of early fills without protection, 18.544% with per-wallet limits and 2.000% under **CappedAccess**. These figures do not measure the deployed **CappedFee** mode.
+
+### 4. Execution, tests and security reasoning — 15%
+
+- **Chain evidence:** [all 43 successful round-3 testnet transactions](docs/MECHANISM.md#chain-97-receipts). An extra discounted order after the quota was exhausted was rejected in a read-only simulation; no failed transaction was sent.
+- **Source verification:** Sourcify `exact_match` for [CleanSetGovernor](https://repo.sourcify.dev/97/0xCe55EF03517Ce868950fbCeec683BCfE573335A2), [LaneTradeV2](https://repo.sourcify.dev/97/0xf31d4a062D06Db8FdE50F7F2477fbA8Cc96Eba46), [LaneDataV2](https://repo.sourcify.dev/97/0xf2E54ff394d3390FE112Bd681D27aFBe30146aE7), [LaneValidatorV2](https://repo.sourcify.dev/97/0xB4e089D7aF96afB705b83ce9e6ABcb667B1D4d43). The [original v1 contracts and verifiers](docs/TESTNET.md) are also verified.
+- **Reproduce without a wallet:** `npm run verify:live` checks bytecode, source matches, receipts and quota. See [reproduce without signing](docs/MECHANISM.md#reproduce-without-signing).
+- **Tests:** 9 JavaScript checks and 45 Solidity tests, including fuzz and quota invariant tests, plus 2 local OpenFour fork tests ([results](docs/TEST_RESULTS.md), [v2 tests](contracts/test/LaneV2.t.sol), [governance tests](contracts/test/Governor.t.sol)).
+- **Security:** [engineering self-review](docs/SECURITY_REVIEW.md). There has been no third-party audit, and the circuits use a development trusted setup.
+
+### 5. User experience — 10%
+
+- The [live On-chain page](https://mumuap.github.io/clean-lane-fourmeme/) lets judges read chain state and verify a proof without connecting a wallet. A BSC testnet wallet is optional for previewing a buy with a maximum payment. If the RPC is unavailable, the page shows a labeled snapshot and disables live actions ([source](web/OnChain.tsx)).
+- Before generating a proof, the page warns about privacy leaks such as reused addresses and distinctive amounts. Buyers who lack a proof, or who were wrongly excluded, can still use the public fee route in CappedFee mode or wait until the window ends.
+- The [guided tour](https://mumuap.github.io/clean-lane-fourmeme/?demo=step) and [one-minute walkthrough](#one-minute-for-judges) use the synthetic simulator. The [2:33 video](https://mumuap.github.io/clean-lane-fourmeme/demo-v3.mp4) shows the release.
+
+## How Clean Lane differs
+
+Several projects in this track use zero-knowledge proofs with OpenFour. The table describes design choices, based on each project's public README and contracts as of December 31, 2026; those projects may have changed since.
+
+| Project | Who proves what | Early-launch rule | How the eligible set is managed |
+|---|---|---|---|
+| **Clean Lane** | A buyer proves membership in a curator-screened identity set. | In deployed CappedFee mode, members pay 1% within a cumulative quota of 1% of supply, split across multiple buys and wallets. Others can buy at a declining surcharge. Sales remain available. Optional CappedAccess mode requires a proof. | 2-of-3 governor can update the shared list after a delay; updates can be cancelled. One operator holds all test signer keys. [Contracts](contracts/src/v2/LaneV2.sol), [governor](contracts/src/v2/CleanSetGovernor.sol) |
+| [Receipts](https://www.hackquest.io/projects/Receipts) | A buyer proves possession of a pass taken by a wallet on a list. Its main lists come from actual December Four.meme trading history. | Only pass holders can buy during the early window, **once per pass per launch**, up to a token limit. The pass can be used from another wallet. Sales are unrestricted. | Lane modules have no owner and fixed rules. A creator chooses the list at launch. [Trade module](https://github.com/KingClaszzz/receipts/blob/86b38d6d6f6c92f2ba11d3800f2ad7e3dc39b00f/contracts/src/LaneTradeModule.sol), [passes](https://github.com/KingClaszzz/receipts/blob/86b38d6d6f6c92f2ba11d3800f2ad7e3dc39b00f/contracts/src/Passes.sol), [README](https://github.com/KingClaszzz/receipts/blob/86b38d6d6f6c92f2ba11d3800f2ad7e3dc39b00f/README.md) |
+| [Juice](https://www.hackquest.io/projects/Juice) | A buyer proves membership and a holding tier without revealing the main wallet or exact balance. | Proofs are required during the private window. Cumulative per-identity quotas and fees depend on the holding tier; sales can optionally be locked during that window. Also supports Nym mixnet routing for RPC traffic. | The membership root is set when the launch data module is initialized. [Trade module](https://github.com/123456ganz/juice/blob/bd15a3fb72a58d0091284c8a4d6be44bcab11188/contracts/contracts/modules/ZKPrivacyTradeModule.sol), [data module](https://github.com/123456ganz/juice/blob/bd15a3fb72a58d0091284c8a4d6be44bcab11188/contracts/contracts/modules/ZKPrivacyCustomData.sol), [README](https://github.com/123456ganz/juice/blob/bd15a3fb72a58d0091284c8a4d6be44bcab11188/README.md) |
+| [Encore](https://www.hackquest.io/projects/Encore) | A token maker proves at creation that they made an earlier lasting Four.meme coin, without naming it. | Checks the maker when the token is created and leaves trading rules to the chosen preset. The maker can choose a date for revealing which earlier coin was theirs. | A shared book of maker records; Encore describes its contracts as having no owner. [Module](https://github.com/sontrh/encore/blob/e0bc6e7c7276bece3e9b00f589fc1a38f38c9d50/src/EncoreModule.sol), [README](https://github.com/sontrh/encore/blob/e0bc6e7c7276bece3e9b00f589fc1a38f38c9d50/README.md) |
+
+Clean Lane, Receipts and Juice all separate early-access rights from the wallet that places an order. Clean Lane's combination is a screened-identity discount, a cumulative token quota that can be spent over several purchases and wallets, a public higher-fee route that remains open during the early window in the deployed mode, and updatable membership under threshold approval and a delay. A simple per-address limit, by contrast, gives each new wallet a fresh allowance; the [simulation](docs/SIMULATION.md) compares that baseline with identity-based CappedAccess.
+
+Receipts and Clean Lane both demonstrate launches on their own BSC testnet copies of OpenFour created with the developer kit. The other projects also offer features Clean Lane does not: Receipts derives eligibility from historical trading, Juice adds holding tiers and network-level privacy, and Encore addresses maker reputation.
 
 A launch surcharge catches a regular buyer alongside a bot. Clean Lane lets buyers prove that a curator included their identity, without naming the member. Each trade reveals a token-scoped identifier. Moving to another wallet cannot reset the discount quota.
 
@@ -106,7 +149,7 @@ The main branch workflow installs the web lockfile, checks TypeScript, builds wi
 
 The author also built Veil Agent Pay (Zama) and AnomaPay Agent Desk (AnomaPay) for this hackathon. Clean Lane was written separately and shares no code with them.
 
-The author's track survey counted roughly nine sealed-bid or commit-reveal entries. Such designs hide bids until reveal, when a participant may still choose to abort. Juice combines ZK eligibility, holding tiers, fee discounts and Nym. Clean Lane focuses on the launch surcharge. A curator screens known clusters and insiders. The v1 module reproduces the seven target rates, limits discounted volume across ERC-5564 addresses and uses a separate badge domain. Address rotation makes address-only tracking harder. A bot reading the trading nullifier can still group discounted buys within a launch.
+The author's track survey counted roughly nine sealed-bid or commit-reveal entries. Such designs hide bids until reveal, when a participant may still choose to abort. See [how Clean Lane differs](#how-clean-lane-differs) for a comparison with Receipts, Juice and Encore. Clean Lane focuses on the launch surcharge. A curator screens known clusters and insiders. The v1 module reproduces the seven target rates, limits discounted volume across ERC-5564 addresses and uses a separate badge domain. Address rotation makes address-only tracking harder. A bot reading the trading nullifier can still group discounted buys within a launch.
 
 ## Credits and licensing
 

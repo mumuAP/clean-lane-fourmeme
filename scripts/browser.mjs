@@ -105,6 +105,21 @@ try {
     await p.locator("#chain").screenshot({ path: "tools/lab/r3/onchain.png" });
     await p.setViewportSize({ width: 1440, height: 960 });
   }
+  await p.locator("#fourmeme-history table").waitFor();
+  {
+    const panel = p.locator("#fourmeme-history");
+    const text = await panel.innerText();
+    assert.match(text, /85\.2%/);
+    assert.match(text, /does not change it/);
+    await panel.locator("summary").click();
+    assert.equal(await panel.locator(".historyWallets a").count(), 107);
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    console.log("Four.meme history panel and 107 flagged wallets shown");
+  }
   console.log("Chain 97 live receipts, root and fresh proof checked");
   await click("Run judge checks");
   await p

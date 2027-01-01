@@ -739,3 +739,50 @@ footer div {
     gap: 4px;
   }
 }
+
+.historyTable {
+  overflow-x: auto;
+  margin: 10px 0;
+}
+.historyTable table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.historyTable th,
+.historyTable td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid #ffffff22;
+  white-space: nowrap;
+}
+.historyTable td:first-child,
+.historyTable th:first-child {
+  white-space: normal;
+}
+#fourmeme-history summary {
+  cursor: pointer;
+}
+.historyWallets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 2px 12px;
+}
+.historyWallets a {
+  font-family: monospace;
+  font-size: 0.8rem;
+}
+@media (max-width: 600px) {
+  .historyTable th,
+  .historyTable td {
+    white-space: normal;
+    padding: 5px 4px;
+    font-size: 0.78rem;
+  }
+  .historyWallets {
+    grid-template-columns: 1fr;
+  }
+  .historyWallets a {
+    font-size: 0.7rem;
+  }
+}

@@ -2,7 +2,7 @@
 
 **A 1% early-buy fee for verified clean-set members, up to 1% of supply per identity.** A Four.meme / OpenFour entry for Private Moves, Public Memes in the BNB Chain Privacy Hackathon.
 
-[For judges](#for-judges) · [How Clean Lane differs](#how-clean-lane-differs) · [Launch demo](https://mumuap.github.io/clean-lane-fourmeme/) · [Demo video v3](https://mumuap.github.io/clean-lane-fourmeme/demo-v3.mp4) · [Earlier demo video v2](https://mumuap.github.io/clean-lane-fourmeme/demo-v2.mp4) · [Earlier demo video v1](https://mumuap.github.io/clean-lane-fourmeme/demo.mp4) · [Guided tour](https://mumuap.github.io/clean-lane-fourmeme/?demo=step) · [Threat model](docs/THREAT_MODEL.md) · [Test evidence](docs/TEST_RESULTS.md)
+[For judges](#for-judges) · [How Clean Lane differs](#how-clean-lane-differs) · [Launch demo](https://mumuap.github.io/clean-lane-fourmeme/) · [Demo video v3](https://mumuap.github.io/clean-lane-fourmeme/demo-v3.mp4) · [Earlier demo video v2](https://mumuap.github.io/clean-lane-fourmeme/demo-v2.mp4) · [Earlier demo video v1](https://mumuap.github.io/clean-lane-fourmeme/demo.mp4) · [Guided tour](https://mumuap.github.io/clean-lane-fourmeme/?demo=step) · [Threat model](docs/THREAT_MODEL.md) · [Test evidence](docs/TEST_RESULTS.md) · [Real Four.meme trades](docs/FOURMEME_HISTORY.md)
 
 ## BSC Testnet · chain 97
 
@@ -26,6 +26,7 @@ Two wallets spent one credential's 10,000 CLV2 quota at 1%. A simulated extra or
 
    Each row also reports a simulated Core buy. Nothing is signed or sent.
 3. Open the four recorded trade receipts below the checks.
+4. At the bottom of the same page, the **Real Four.meme trades** panel shows public Four.meme mainnet trades from 29–31 December 2026. Of the 236 buys made in a launch's creation block on 31 December by someone other than the creator, 201 (85.2%) came from 107 wallets that had already bought in the creation block of at least two launches on 29–30 December. At offsets 1–6 the share was 5.1%. See [method and limits](docs/FOURMEME_HISTORY.md).
 
 Or watch the [2:33 demo video](https://mumuap.github.io/clean-lane-fourmeme/demo-v3.mp4), which shows the earlier On-chain page without the judge checks.
 
@@ -39,6 +40,7 @@ The sections below follow the [Four.meme partner rubric](https://www.hackquest.i
 
 ### 2. Ecosystem fit for Four.meme and BNB Chain — 25%
 
+- **Real Four.meme trades:** the deployed clean set is a demo list. A separate read-only panel on the [live site](https://mumuap.github.io/clean-lane-fourmeme/#fourmeme-history) uses public mainnet events of Four.meme TokenManager2 and OpenFour Core for 12,289 launches created on 29–31 December 2026. Wallets flagged on 29–30 December for buying in the creation block of at least two other creators' launches made 85.2% of the creation-block buys by non-creators on 31 December, but only 5.1% at offsets 1–6. A flag is a public trading pattern, not proof of a bot or insider. Rebuild with `npm run history` ([method](docs/FOURMEME_HISTORY.md), [script](scripts/fourmeme-history.mjs)).
 - **Target users:** Four.meme / OpenFour launch creators who want to deter snipers while keeping early buys affordable for screened community members, and those community buyers.
 - **Integration:** CLV2 replaces only the Trade and CustomData slots of the standard OpenFour Bonding preset, keeping the standard token, vault, bonding curve and migration modules. The public surcharge stays within the default 10% module fee ceiling. See the [preset](presets/clean-lane-v2.json) and [mechanism](docs/MECHANISM.md).
 - **BSC testnet settlement:** [CLV2 launch](https://testnet.bscscan.com/tx/0x5fb343befe0a2be9e1c8d6a4596f779d2562fae56d369652b412215d7ff04818), [wallet A: 6,000 at 1%](https://testnet.bscscan.com/tx/0x4dbd6626f077c308d2b27f7e76f6eee3b54bb73b4bc2e8c1351684f523ec0834), [wallet B, same identity: 4,000 at 1%](https://testnet.bscscan.com/tx/0x896ef223fa2701d4107aca7f473c493507ed416baa666e5e45dee58c8ec76521), [public buy: 100 at 11%](https://testnet.bscscan.com/tx/0xf2b79a4ca19bb48789dda8b9887637b45140ed51f4231fdda754bea1aa2cb8a5), [sale: 50 at 1%](https://testnet.bscscan.com/tx/0x71f6350d40d3386296269484729339ee5a4593babdd44b760683383892611d37). These are real transfers of test assets on our developer-owned OpenFour deployment. Using the official OpenFour Core would require the official owner to register the modules.
@@ -67,7 +69,7 @@ The sections below follow the [Four.meme partner rubric](https://www.hackquest.i
 
 ## How Clean Lane differs
 
-Several projects in this track use zero-knowledge proofs with OpenFour. The table describes design choices, based on each project's public README and contracts as of December 31, 2026; those projects may have changed since.
+Several projects in this track use zero-knowledge proofs with OpenFour. The table describes design choices, based on each project's public README and contracts as of December 31, 2026, rechecked on January 1, 2027; those projects may have changed since.
 
 | Project | Who proves what | Early-launch rule | How the eligible set is managed |
 |---|---|---|---|
@@ -78,7 +80,7 @@ Several projects in this track use zero-knowledge proofs with OpenFour. The tabl
 
 Clean Lane, Receipts and Juice all separate early-access rights from the wallet that places an order. Clean Lane's combination is a screened-identity discount, a cumulative token quota that can be spent over several purchases and wallets, a public higher-fee route that remains open during the early window in the deployed mode, and updatable membership under threshold approval and a delay. A simple per-address limit, by contrast, gives each new wallet a fresh allowance; the [simulation](docs/SIMULATION.md) compares that baseline with identity-based CappedAccess.
 
-Receipts and Clean Lane both demonstrate launches on their own BSC testnet copies of OpenFour created with the developer kit. The other projects also offer features Clean Lane does not: Receipts derives eligibility from historical trading, Juice adds holding tiers and network-level privacy, and Encore addresses maker reputation.
+Receipts and Clean Lane both demonstrate launches on their own BSC testnet copies of OpenFour created with the developer kit. The other projects also offer features Clean Lane does not: Receipts builds its eligibility lists from historical trading, while Clean Lane's deployed list is a demo list and its real-trade panel is analysis only. Receipts also lets a visitor send testnet transactions from a guest account; Clean Lane does not, because a static site would have to hold a funded key, so its judge checks stay read-only. Juice adds holding tiers and network-level privacy, and Encore addresses maker reputation.
 
 A launch surcharge catches a regular buyer alongside a bot. Clean Lane lets buyers prove that a curator included their identity, without naming the member. Each trade reveals a token-scoped identifier. Moving to another wallet cannot reset the discount quota.
 

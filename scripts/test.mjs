@@ -8,3 +8,6 @@ execFileSync(
   ["test", "--no-match-path", "test/*OpenFourFork.t.sol", "-vv"],
   { cwd: "contracts", stdio: "inherit" },
 );
+execFileSync(process.execPath, ["scripts/fourmeme-history.mjs", "--check"], {
+  stdio: "inherit",
+});

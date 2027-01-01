@@ -52,7 +52,8 @@ p.on("console", (msg) => {
 p.on("requestfailed", (req) => {
   // Leaving the On-chain view cancels its in-flight read-only RPC requests.
   if (
-    /bsc-testnet/.test(req.url()) &&
+    (/bsc-testnet/.test(req.url()) ||
+      req.url().endsWith("fourmeme-history.json")) &&
     req.failure()?.errorText === "net::ERR_ABORTED"
   )
     return;

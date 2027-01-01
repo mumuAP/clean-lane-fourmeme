@@ -211,13 +211,20 @@ async function download() {
   async function lane() {
     while (chunks.length) {
       const [f, t] = chunks.shift();
-      const logs = await rpc("eth_getLogs", [
-        {
-          address: [CLASSIC, OPENFOUR],
-          fromBlock: "0x" + f.toString(16),
-          toBlock: "0x" + t.toString(16),
-        },
-      ]);
+      const logs = [];
+      // One endpoint limits eth_getLogs to 500 blocks, so fetch each chunk in halves.
+      for (let a = f; a <= t; a += 499) {
+        const b = Math.min(t, a + 498);
+        logs.push(
+          ...(await rpc("eth_getLogs", [
+            {
+              address: [CLASSIC, OPENFOUR],
+              fromBlock: "0x" + a.toString(16),
+              toBlock: "0x" + b.toString(16),
+            },
+          ])),
+        );
+      }
       for (const l of logs) {
         let d = null;
         try {

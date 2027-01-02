@@ -153,6 +153,14 @@ function App() {
     [fork, setFork] = useState("Loading local test evidence…");
   const [graduated, graduate] = useState(false),
     [rejected, setRejected] = useState<number>();
+  const [receipt, setReceipt] = useState<"direct" | "stealth">("stealth");
+  const [linkage, setLinkage] = useState<{
+    uniqueLaunchAmountSharePct: number;
+    uniqueAmountSharePct: number;
+    multiBuyWallets: number;
+    sameBlockRepeatBuys: number;
+    buys: number;
+  }>();
   const lock = useRef(false);
   const fee = ladder[block],
     used = [0, 6000, 10000][count];
@@ -161,6 +169,9 @@ function App() {
       setConstraints(x.cleanLane.constraints),
     );
     get("fork.json").then((x) => setFork(x.result));
+    get("fourmeme-replay.json")
+      .then((x) => setLinkage(x.linkage))
+      .catch(() => setLinkage(undefined));
   }, []);
   function generate() {
     const wallets = stealth();
@@ -682,6 +693,54 @@ function App() {
               A public nullifier links these trades. Rotating wallets alone
               cannot stop copy-trading.
             </p>
+            <div id="receipt">
+              <h3>Receipt address</h3>
+              <p>
+                Choose where the bought tokens arrive. The proof still binds the
+                trader that submits the buy.
+              </p>
+              <div className="actions">
+                <button
+                  aria-pressed={receipt === "direct"}
+                  onClick={() => setReceipt("direct")}
+                >
+                  Direct receipt on this wallet
+                </button>
+                <button
+                  aria-pressed={receipt === "stealth"}
+                  onClick={() => setReceipt("stealth")}
+                >
+                  Fresh stealth address
+                </button>
+              </div>
+              <p className="note">
+                {receipt === "direct"
+                  ? "A public observer sees this wallet, the amount, the time, the token and the fee. Later buys from the same wallet are linked by address."
+                  : "A public observer sees a fresh stealth address, the amount, the time, the token and the fee. The paying wallet is harder to match. Amount and timing stay public."}
+              </p>
+              <Field
+                name="Observer sees trader"
+                value={
+                  receipt === "direct"
+                    ? (s?.wallets[0].stealthAddress ?? "this wallet")
+                    : (s?.wallets[1].stealthAddress ?? "fresh stealth address")
+                }
+              />
+              {linkage && (
+                <p className="fine">
+                  On 31 December Four.meme buys by someone other than the
+                  creator, {linkage.uniqueLaunchAmountSharePct}% had a token
+                  amount unique to that launch, and{" "}
+                  {linkage.uniqueAmountSharePct}% had an amount unique across
+                  the day. {linkage.multiBuyWallets} wallets bought more than
+                  once; {linkage.sameBlockRepeatBuys} of those repeat buys
+                  landed in the same block as the previous buy from that
+                  wallet. Fresh addresses remove address reuse. They do not
+                  hide amount or timing. This is a measurement on public
+                  historical trades, not a privacy proof.
+                </p>
+              )}
+            </div>
           </section>
         </div>
         <div className="grid halves">

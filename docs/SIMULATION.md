@@ -14,4 +14,4 @@ Run `npm run simulate` with Node. This fixed-seed experiment uses synthetic orde
 
 Two accepted bot credentials impose a hard upper bound of two fills per round. The simulation reached that bound in every round. Giving each bot wallet its own credential would reproduce the address-cap result exactly. More credentials can defeat the advantage.
 
-These results depend on the assumed credential distribution. They do not measure users, profit, latency, market prices, inclusion bias, network ordering, private order flow or the effect of the live CappedFee mode, which still permits public purchases.
+These results depend on the assumed credential distribution. They do not measure users, profit, latency, market prices, inclusion bias, network ordering, private order flow or the effect of the live CappedFee mode, which still permits public purchases. A separate [counterfactual replay](FOURMEME_REPLAY.md) applies CappedFee and the other modes to public 31 December Four.meme trades.

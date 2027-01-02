@@ -18,7 +18,7 @@ Scope covers [LaneV2](../contracts/src/v2/LaneV2.sol), [CleanSetGovernor](../con
 ## Findings and known limitations
 
 * **High for production — common control.** A single test operator controls the developer Registry, fee configuration and all three voting addresses. This can censor users or alter implementations. Require independent key holders, upgrade delays and monitoring before considering real assets.
-* **High for privacy — public fixtures.** Anyone can reconstruct the sample credentials and consume the same quota. Replace synthetic enrollment with independently reviewed issuers. A count of commitments cannot establish unique people.
+* **High for privacy — public fixtures.** Anyone can reconstruct the sample credentials and consume the same quota. A local enrollment rehearsal now exists, but it does not replace the deployed demo list. The curator still sees registration metadata. A count of commitments cannot establish unique people. One wallet is not one person.
 * **Medium — access availability.** One signer can cancel pending changes. A stalled governor can deny early access in mode 1. Use mode 0 or wait for expiry. Rehearse signer rotation and appeals before deployment beyond this demo.
 * **Medium — configuration drift.** The current global ceiling is read during evaluation. The creation validator cannot prevent later overrides, a changed base fee, a native surcharge enabled by Core, or a proxy upgrade. Reject stale quotes and monitor configuration.
 * **Medium — linkage.** Timing, quote sizes, public nullifiers and address funding can link buyers. A three-member badge floor offers limited protection. A fresh address cannot hide a public proof input.

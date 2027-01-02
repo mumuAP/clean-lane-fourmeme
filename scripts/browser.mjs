@@ -121,6 +121,29 @@ try {
     );
     console.log("Four.meme history panel and 107 flagged wallets shown");
   }
+  {
+    await p.locator("#enrollment").getByText("Flagged wallets in the published screen").waitFor();
+    await click("Generate private identity");
+    await click("Create local demo wallet");
+    await click("Sign and submit commitment");
+    await p.locator("#enrollment .enrollStatus").filter({ hasText: /accepted|rejected/i }).waitFor();
+    const first = await p.locator("#enrollment .enrollStatus").innerText();
+    assert.match(first, /accepted/i);
+    await click("Replay last signature");
+    await p.locator("#enrollment .enrollStatus").filter({ hasText: /replayed_signature/i }).waitFor();
+    const text = await p.locator("#enrollment").innerText();
+    assert.match(text, /One wallet is not one person/);
+    assert.match(text, /does not change the 16 public demo/);
+    console.log("Local enrollment accepted a fresh wallet and rejected a replayed signature");
+  }
+  await p.locator("#fourmeme-replay table").first().waitFor();
+  {
+    const text = await p.locator("#fourmeme-replay").innerText();
+    assert.match(text, /Counterfactual replay/);
+    assert.match(text, /CappedFee/);
+    assert.match(text, /cannot prove that one identity controls several wallets/);
+    console.log("Counterfactual replay panel shown");
+  }
   console.log("Chain 97 live receipts, root and fresh proof checked");
   await click("Run judge checks");
   await p
@@ -188,6 +211,10 @@ try {
   }
   await click("Simulation");
   await click("Generate stealth addresses");
+  await click("Direct receipt on this wallet");
+  await see("linked by address");
+  await click("Fresh stealth address");
+  await see("Amount and timing stay public");
   await click("Reset with new identity");
   await click("Try flagged identity");
   await see("Identity not in clean set");

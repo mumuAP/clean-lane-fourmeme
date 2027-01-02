@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["*.tsx", "*.ts", "protocol.mjs"]
+  "include": ["*.tsx", "*.ts", "protocol.mjs", "enroll.mjs", "clean-set.mjs"]
 }

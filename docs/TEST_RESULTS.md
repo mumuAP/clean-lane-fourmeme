@@ -1,5 +1,24 @@
 # Verification record
 
+## Enrollment and counterfactual replay · January 2, 2027
+
+Local checks on this branch. No public testnet or mainnet transaction was sent. The deployed list is unchanged.
+
+| Check | Result |
+|---|---|
+| `npm test` | Existing JavaScript and history checks, plus enrollment tests and the replay check. 47 Solidity tests passed, including the two new enrollment-governor tests |
+| `npm --prefix web run build` | TypeScript and Vite passed |
+| `npm run browser -- --no-snap` | Existing On-chain and simulation checks passed, plus local enrollment, replay panel, and the direct-versus-stealth receipt choice |
+| `npm run enroll:test` | Accepted an unflagged wallet, rejected a flagged wallet, a duplicate wallet application and a replayed signature |
+| `contracts/test/EnrollmentGovernor.t.sol` | An enrollment list still needs 2-of-3 approval and the delay |
+| `npm run replay:check` | Published counterfactual replay matches the history events hash |
+| Replay, no enrollment, CappedFee | 6,447 / 6,447 buys filled; 100% of 6,166 unflagged buys harmed; payment-weighted fee 11.00% |
+| Replay, screened enrollment, CappedFee | 6,447 / 6,447 buys filled; payment-weighted fee 7.09%; 22.7% of unflagged buys harmed by the 1% quota |
+| Replay, screened enrollment, CappedAccess | 5,595 / 6,447 buys filled; flagged fill share 0%; 22.7% of unflagged buys harmed by the quota |
+| Linkage on the same buys | 96.8% of amounts unique across the day; 99.9% unique to the launch |
+
+These replay figures are counterfactual. They do not measure live Clean Lane settlement on Four.meme mainnet.
+
 ## R3 · December 30, 2026
 
 Baseline d6158be and R3 used the same checked-in circuits and proving assets. All baseline commands passed before editing. Tests use public RPC and may depend on provider availability.

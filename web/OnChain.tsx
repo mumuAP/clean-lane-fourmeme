@@ -13,6 +13,8 @@ import { groth16 } from "snarkjs";
 import { buy, hash } from "./protocol.mjs";
 import { demoIdentity, checkList } from "./clean-set.mjs";
 import FourMemeHistory from "./FourMemeHistory";
+import Enrollment from "./Enrollment";
+import Replay from "./Replay";
 const base = import.meta.env.BASE_URL;
 async function get(asset: string) {
   const res = await fetch(base + asset);
@@ -469,7 +471,10 @@ export default function OnChain() {
           quota and the governance queue. 2. Press <b>Run judge checks</b> to
           compare a public buy, a member buy, a copied proof, an exhausted
           identity and a malformed proof, all by read-only calls. 3. The
-          receipts below are the recorded testnet trades. 4. The panel at the bottom shows real public Four.meme mainnet trades from 29–31 December 2026 and how many creation-block buys came from wallets that repeatedly bought in a launch's creation block.
+          receipts below are the recorded testnet trades. 4. The panels below
+          show local enrollment, real public Four.meme mainnet trades from
+          29–31 December 2026, and a counterfactual replay of those trades
+          against CappedFee and the other modes.
         </p>
       </div>
       <div className="evidenceCounts">
@@ -601,7 +606,9 @@ export default function OnChain() {
         simulation. No failed transaction was sent.
       </p>
       <a href={scan + "tx/" + m.txs.activate}>Governance activation ↗</a>
+      <Enrollment />
       <FourMemeHistory />
+      <Replay />
     </section>
   );
 }

@@ -1,0 +1,281 @@
+{
+ "label": "Counterfactual replay",
+ "chainId": 56,
+ "eventsSha256": "e87412e20aea7f47c9b71478992d587bd88e8cdb9d6dc735234e816d62b91028",
+ "rule": "A wallet is flagged if, on launches created on 29-30 December 2026 UTC, it bought in the creation block of at least two launches created by someone else.",
+ "flaggedWallets": 107,
+ "window": {
+  "cappedFeeDurationSeconds": 2592000,
+  "cappedFeeFirstIntervalSeconds": 432000,
+  "sampleSeconds": 259200,
+  "note": "Every in-range buy of a token created in the sample falls in the first CappedFee interval, so an unproven CappedFee buy pays 11% in this replay."
+ },
+ "assumptions": {
+  "noEnrollment": {
+   "label": "No enrollment. Historical buyers have no Clean Lane credential tied to these wallets.",
+   "modes": {
+    "none": {
+     "buysAttempted": 6447,
+     "buysFilled": 6447,
+     "tokensFilled": "33079998053735264076810314034",
+     "flaggedFillSharePct": 4.4,
+     "flaggedTokenSharePct": 18.81,
+     "paymentWeightedFeeBps": 100,
+     "paymentWeightedExtraBps": 0,
+     "unflaggedBuys": 6166,
+     "unflaggedFilled": 6166,
+     "unflaggedHarmed": 0,
+     "unflaggedHarmedSharePct": 0,
+     "unflaggedHarmedTokenSharePct": 0
+    },
+    "highFee": {
+     "buysAttempted": 6447,
+     "buysFilled": 6447,
+     "tokensFilled": "33079998053735264076810314034",
+     "flaggedFillSharePct": 4.4,
+     "flaggedTokenSharePct": 18.81,
+     "paymentWeightedFeeBps": 5034,
+     "paymentWeightedExtraBps": 4934,
+     "unflaggedBuys": 6166,
+     "unflaggedFilled": 6166,
+     "unflaggedHarmed": 219,
+     "unflaggedHarmedSharePct": 3.6,
+     "unflaggedHarmedTokenSharePct": 15.89
+    },
+    "cappedFee": {
+     "buysAttempted": 6447,
+     "buysFilled": 6447,
+     "tokensFilled": "33079998053735264076810314034",
+     "flaggedFillSharePct": 4.4,
+     "flaggedTokenSharePct": 18.81,
+     "paymentWeightedFeeBps": 1100,
+     "paymentWeightedExtraBps": 1000,
+     "unflaggedBuys": 6166,
+     "unflaggedFilled": 6166,
+     "unflaggedHarmed": 6166,
+     "unflaggedHarmedSharePct": 100,
+     "unflaggedHarmedTokenSharePct": 100
+    },
+    "cappedAccess": {
+     "buysAttempted": 6447,
+     "buysFilled": 0,
+     "tokensFilled": "0",
+     "flaggedFillSharePct": 0,
+     "flaggedTokenSharePct": 0,
+     "paymentWeightedFeeBps": 0,
+     "paymentWeightedExtraBps": 0,
+     "unflaggedBuys": 6166,
+     "unflaggedFilled": 0,
+     "unflaggedHarmed": 6166,
+     "unflaggedHarmedSharePct": 100,
+     "unflaggedHarmedTokenSharePct": 100
+    }
+   }
+  },
+  "screenedEnrollment": {
+   "label": "Counterfactual enrollment. Each unflagged wallet is treated as one enrolled identity. Each flagged wallet is rejected. One wallet is not one person.",
+   "modes": {
+    "none": {
+     "buysAttempted": 6447,
+     "buysFilled": 6447,
+     "tokensFilled": "33079998053735264076810314034",
+     "flaggedFillSharePct": 4.4,
+     "flaggedTokenSharePct": 18.81,
+     "paymentWeightedFeeBps": 100,
+     "paymentWeightedExtraBps": 0,
+     "unflaggedBuys": 6166,
+     "unflaggedFilled": 6166,
+     "unflaggedHarmed": 0,
+     "unflaggedHarmedSharePct": 0,
+     "unflaggedHarmedTokenSharePct": 0
+    },
+    "highFee": {
+     "buysAttempted": 6447,
+     "buysFilled": 6447,
+     "tokensFilled": "33079998053735264076810314034",
+     "flaggedFillSharePct": 4.4,
+     "flaggedTokenSharePct": 18.81,
+     "paymentWeightedFeeBps": 5027,
+     "paymentWeightedExtraBps": 4927,
+     "unflaggedBuys": 6166,
+     "unflaggedFilled": 6166,
+     "unflaggedHarmed": 116,
+     "unflaggedHarmedSharePct": 1.9,
+     "unflaggedHarmedTokenSharePct": 15.46
+    },
+    "cappedFee": {
+     "buysAttempted": 6447,
+     "buysFilled": 6447,
+     "tokensFilled": "33079998053735264076810314034",
+     "flaggedFillSharePct": 4.4,
+     "flaggedTokenSharePct": 18.81,
+     "paymentWeightedFeeBps": 709,
+     "paymentWeightedExtraBps": 609,
+     "unflaggedBuys": 6166,
+     "unflaggedFilled": 6166,
+     "unflaggedHarmed": 1397,
+     "unflaggedHarmedSharePct": 22.7,
+     "unflaggedHarmedTokenSharePct": 78.67
+    },
+    "cappedAccess": {
+     "buysAttempted": 6447,
+     "buysFilled": 5595,
+     "tokensFilled": "12762803509715051682319041998",
+     "flaggedFillSharePct": 0,
+     "flaggedTokenSharePct": 0,
+     "paymentWeightedFeeBps": 100,
+     "paymentWeightedExtraBps": 0,
+     "unflaggedBuys": 6166,
+     "unflaggedFilled": 5595,
+     "unflaggedHarmed": 1397,
+     "unflaggedHarmedSharePct": 22.7,
+     "unflaggedHarmedTokenSharePct": 78.67
+    }
+   }
+  }
+ },
+ "earlyOffsets0to6": {
+  "buys": 453,
+  "tokens": "10012151587830501267487697450",
+  "assumptions": {
+   "noEnrollment": {
+    "none": {
+     "buysAttempted": 453,
+     "buysFilled": 453,
+     "tokensFilled": "10012151587830501267487697450",
+     "flaggedFillSharePct": 46.8,
+     "flaggedTokenSharePct": 52.7,
+     "paymentWeightedFeeBps": 100,
+     "paymentWeightedExtraBps": 0,
+     "unflaggedBuys": 241,
+     "unflaggedFilled": 241,
+     "unflaggedHarmed": 0,
+     "unflaggedHarmedSharePct": 0,
+     "unflaggedHarmedTokenSharePct": 0
+    },
+    "highFee": {
+     "buysAttempted": 453,
+     "buysFilled": 453,
+     "tokensFilled": "10012151587830501267487697450",
+     "flaggedFillSharePct": 46.8,
+     "flaggedTokenSharePct": 52.7,
+     "paymentWeightedFeeBps": 9451,
+     "paymentWeightedExtraBps": 9351,
+     "unflaggedBuys": 241,
+     "unflaggedFilled": 241,
+     "unflaggedHarmed": 219,
+     "unflaggedHarmedSharePct": 90.9,
+     "unflaggedHarmedTokenSharePct": 90.16
+    },
+    "cappedFee": {
+     "buysAttempted": 453,
+     "buysFilled": 453,
+     "tokensFilled": "10012151587830501267487697450",
+     "flaggedFillSharePct": 46.8,
+     "flaggedTokenSharePct": 52.7,
+     "paymentWeightedFeeBps": 1100,
+     "paymentWeightedExtraBps": 1000,
+     "unflaggedBuys": 241,
+     "unflaggedFilled": 241,
+     "unflaggedHarmed": 241,
+     "unflaggedHarmedSharePct": 100,
+     "unflaggedHarmedTokenSharePct": 100
+    },
+    "cappedAccess": {
+     "buysAttempted": 453,
+     "buysFilled": 0,
+     "tokensFilled": "0",
+     "flaggedFillSharePct": 0,
+     "flaggedTokenSharePct": 0,
+     "paymentWeightedFeeBps": 0,
+     "paymentWeightedExtraBps": 0,
+     "unflaggedBuys": 241,
+     "unflaggedFilled": 0,
+     "unflaggedHarmed": 241,
+     "unflaggedHarmedSharePct": 100,
+     "unflaggedHarmedTokenSharePct": 100
+    }
+   },
+   "screenedEnrollment": {
+    "none": {
+     "buysAttempted": 453,
+     "buysFilled": 453,
+     "tokensFilled": "10012151587830501267487697450",
+     "flaggedFillSharePct": 46.8,
+     "flaggedTokenSharePct": 52.7,
+     "paymentWeightedFeeBps": 100,
+     "paymentWeightedExtraBps": 0,
+     "unflaggedBuys": 241,
+     "unflaggedFilled": 241,
+     "unflaggedHarmed": 0,
+     "unflaggedHarmedSharePct": 0,
+     "unflaggedHarmedTokenSharePct": 0
+    },
+    "highFee": {
+     "buysAttempted": 453,
+     "buysFilled": 453,
+     "tokensFilled": "10012151587830501267487697450",
+     "flaggedFillSharePct": 46.8,
+     "flaggedTokenSharePct": 52.7,
+     "paymentWeightedFeeBps": 9438,
+     "paymentWeightedExtraBps": 9338,
+     "unflaggedBuys": 241,
+     "unflaggedFilled": 241,
+     "unflaggedHarmed": 116,
+     "unflaggedHarmedSharePct": 48.1,
+     "unflaggedHarmedTokenSharePct": 87.7
+    },
+    "cappedFee": {
+     "buysAttempted": 453,
+     "buysFilled": 453,
+     "tokensFilled": "10012151587830501267487697450",
+     "flaggedFillSharePct": 46.8,
+     "flaggedTokenSharePct": 52.7,
+     "paymentWeightedFeeBps": 1088,
+     "paymentWeightedExtraBps": 988,
+     "unflaggedBuys": 241,
+     "unflaggedFilled": 241,
+     "unflaggedHarmed": 129,
+     "unflaggedHarmedSharePct": 53.5,
+     "unflaggedHarmedTokenSharePct": 97.36
+    },
+    "cappedAccess": {
+     "buysAttempted": 453,
+     "buysFilled": 241,
+     "tokensFilled": "1414403893869425716000000000",
+     "flaggedFillSharePct": 0,
+     "flaggedTokenSharePct": 0,
+     "paymentWeightedFeeBps": 100,
+     "paymentWeightedExtraBps": 0,
+     "unflaggedBuys": 241,
+     "unflaggedFilled": 241,
+     "unflaggedHarmed": 129,
+     "unflaggedHarmedSharePct": 53.5,
+     "unflaggedHarmedTokenSharePct": 97.36
+    }
+   }
+  }
+ },
+ "linkage": {
+  "label": "Amount and timing linkage on 31 December buys by someone other than the creator. Fresh stealth addresses hide the paying wallet. They do not hide amount or timing.",
+  "buys": 6447,
+  "distinctWallets": 1711,
+  "multiBuyWallets": 1098,
+  "sameBlockRepeatBuys": 63,
+  "uniqueAmountBuys": 6239,
+  "uniqueAmountSharePct": 96.8,
+  "uniqueLaunchAmountBuys": 6441,
+  "uniqueLaunchAmountSharePct": 99.9,
+  "directReceipt": "A public observer sees the same wallet on every buy from that wallet, plus amount, time, token and fee.",
+  "stealthReceipt": "A public observer sees a fresh address, amount, time, token and fee. Repeated discounted buys still share a public nullifier. Distinctive amounts and nearby timing can still link purchases."
+ },
+ "limits": [
+  "This is a counterfactual replay of public historical trades. It is not a live Clean Lane launch.",
+  "Screening uses wallets flagged on 29-30 December. The evaluation day is 31 December.",
+  "A flag is a public trading pattern, not proof of a bot or insider.",
+  "Historical data cannot prove that one identity controls several wallets.",
+  "Unflagged is not a proof that a buyer is ordinary.",
+  "CappedAccess is implemented and not deployed. CappedFee is the deployed mode.",
+  "Quota accounting treats each wallet as one identity and uses 1% of the recorded token supply."
+ ]
+}

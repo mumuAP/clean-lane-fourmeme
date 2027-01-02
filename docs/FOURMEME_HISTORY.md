@@ -4,7 +4,7 @@ The live site shows this analysis in the **Real Four.meme trades** panel at the 
 
 ## Why this exists
 
-The clean set deployed on BSC testnet is a list of 16 public demo identities. It was not built from trading history. This page shows, from public Four.meme trades on BNB Smart Chain mainnet, which public pattern a curator could use when screening a real list. It is evidence about the problem and a candidate screening signal. It does not change the deployed list, and it is not an eligibility list.
+The clean set deployed on BSC testnet is a list of 16 public demo identities. It was not built from trading history. This page shows, from public Four.meme trades on BNB Smart Chain mainnet, which public pattern a curator could use when screening a real list. It is evidence about the problem and a candidate screening signal. It does not change the deployed list, and it is not an eligibility list. Local enrollment can use this screen; see [ENROLLMENT.md](ENROLLMENT.md).
 
 ## Data
 
@@ -42,8 +42,9 @@ The flagged wallets are concentrated in the creation block, where the v1 launch 
 - Wallets are grouped by address. One actor using several fresh wallets is counted as several wallets, so the flagged share can understate coordinated buying.
 - Only bonding-curve trades are counted. Trades after graduation are not included.
 - Three days is a short sample, and most launches had no buyer other than the creator.
-- The flagged list is a set of addresses. Clean Lane membership uses identity commitments, so turning an address screen into a clean set needs a separate enrollment step in which a member registers an identity commitment. That step is not built.
+- The flagged list is a set of addresses. Clean Lane membership uses identity commitments. A local enrollment rehearsal now lets a member register a commitment after a wallet signature; see [ENROLLMENT.md](ENROLLMENT.md). That rehearsal does not change the deployed list.
 - The 16 deployed demo identities are unrelated to these wallets.
+- A counterfactual replay of 31 December trades against CappedFee and the other modes is in [FOURMEME_REPLAY.md](FOURMEME_REPLAY.md).
 
 ## Rebuild
 

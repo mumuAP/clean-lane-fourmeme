@@ -4,6 +4,8 @@
 
 The developer-owned OpenFour deployment (created with the official fork-deploy kit) runs CappedFee on chain 97. The public demo uses 16 synthetic credentials. The list size does not measure anonymity or unique humans. The demo operator can reproduce the credentials, and anyone can spend another visitor's allocation. Proofs hide the witness in the protocol, but public demo secrets, timing, funding and order sizes make linkage practical. The on-chain badge requires at least three distinct early nullifiers and a closed window. The initial two member fills represent one nullifier.
 
+A local enrollment rehearsal lets a member submit an identity commitment after a wallet signature. The curator still sees the wallet, signature and commitment. One wallet is not one person. The rehearsal does not replace the public demo credentials on chain 97.
+
 **Abuse and availability.** An issuer can sell or duplicate credentials, isolate a user, publish an unavailable list or admit bots. A valid new root immediately supersedes the previous root on activation. In-window stale or over-cap proofs reject explicitly, so a buyer must deliberately omit the proof to pay the public price in mode 0. Mode 1 denies proofless buys until expiry. A stalled list can therefore exclude honest buyers for the entire early window. V1's always-open policy avoids that denial at the cost of a possible high fee. Neither mode prevents front-running, resales or independent credentials.
 
 The following legacy analysis describes the v1 simulation and local fork unless explicitly marked v2.
@@ -29,7 +31,7 @@ Protect the secret scalar, membership path, spending and viewing keys, integrity
 
 | Data | Visibility | Verification |
 |---|---|---|
-| Secret scalar, private path and stealth keys | Buyer device. Issuer may know enrollment metadata | Groth16 checks the witness without disclosing the selected leaf |
+| Secret scalar, private path and stealth keys | Buyer device. The curator sees the wallet, signature and commitment at enrollment | Groth16 checks the witness without disclosing the selected leaf |
 | Commitment set and roots | Curator and anyone with the published list | Rebuild LeanIMT and compare the current or recent root |
 | Trader, requested amount, block, fees and trading nullifier | Public in the proposed on-chain flow | Compare signals to Core calldata, TradeExecuted and Discount events |
 | Badge nullifier, root, token, chain and claimer | Public. The badge proof omits the trading nullifier | Verify the badge proof and check the spent flag and event |

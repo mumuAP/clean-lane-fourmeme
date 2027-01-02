@@ -11,3 +11,5 @@ broadcast/
 *.r1cs
 *.sym
 *.log
+fourmeme-events-*.json
+fourmeme-events-*.partial.json

@@ -15,7 +15,10 @@ const OUT = "web/public/fourmeme-history.json";
 const RANGE = { start: 142076160, end: 142651765, split: 142459872 };
 const CLASSIC = "0x5c952063c7fc8610ffdb798152d69f0b9550762b";
 const OPENFOUR = "0xebe7b6c1089d9f72ad07f34e36d898e44e5e27f3";
-const NODES = ["https://56.rpc.thirdweb.com", "https://bsc.api.pocket.network"];
+const NODES = [
+  "https://bsc.api.pocket.network",
+  "https://56.rpc.thirdweb.com",
+];
 
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
 const pctBig = (a, b) => (b ? Number((a * 10000n) / b) / 100 : 0);
@@ -174,7 +177,7 @@ export function checkSummary(s) {
 
 async function rpc(method, params) {
   let last;
-  for (let a = 0; a < 8; a++) {
+  for (let a = 0; a < 16; a++) {
     try {
       const res = await fetch(NODES[a % NODES.length], {
         method: "POST",
@@ -182,18 +185,26 @@ async function rpc(method, params) {
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
         signal: AbortSignal.timeout(30000),
       });
-      const j = await res.json();
+      const text = await res.text();
+      let j;
+      try {
+        j = JSON.parse(text);
+      } catch {
+        last = text.slice(0, 160);
+        await new Promise((r) => setTimeout(r, 1500 * (a + 1)));
+        continue;
+      }
       if (j.result !== undefined && j.result !== null) return j.result;
       last = j;
     } catch (e) {
       last = String(e);
     }
-    await new Promise((r) => setTimeout(r, 1000 * (a + 1)));
+    await new Promise((r) => setTimeout(r, 800 * (a + 1)));
   }
   throw Error("RPC failed: " + JSON.stringify(last));
 }
 
-async function download() {
+export async function download() {
   const I = new Interface([
     "event TokenCreate(address creator, address token, uint256 requestId, string name, string symbol, uint256 totalSupply, uint256 launchTime, uint256 launchFee)",
     "event TokenPurchase(address token, address account, uint256 price, uint256 amount, uint256 cost, uint256 fee, uint256 offers, uint256 funds)",
@@ -204,27 +215,44 @@ async function download() {
     "event MigrateExecuted(uint256 indexed presetId, address indexed caller, address indexed token, address vault, address migrateModule, bytes8 migrateTagId, uint256 totalRaised, uint256 remainingForSale, bytes32 hookDataHash, uint8 migratedDataVersion, bytes encodedMigratedData)",
   ]);
   const chunks = [];
-  for (let f = RANGE.start; f <= RANGE.end; f += 999)
-    chunks.push([f, Math.min(RANGE.end, f + 998)]);
-  const rows = [];
+  // Combined topic filters are limited to 500-block windows on the public endpoint.
+  const STEP = 500;
+  const topics = [
+    I.getEvent("TokenCreate").topicHash,
+    I.getEvent("TokenPurchase").topicHash,
+    I.getEvent("TokenSale").topicHash,
+    I.getEvent("LiquidityAdded").topicHash,
+    I.getEvent("TokenCreated").topicHash,
+    I.getEvent("TradeExecuted").topicHash,
+    I.getEvent("MigrateExecuted").topicHash,
+  ];
+  for (let f = RANGE.start; f <= RANGE.end; f += STEP)
+    chunks.push([f, Math.min(RANGE.end, f + STEP - 1)]);
+  const partial = "fourmeme-events-" + RANGE.start + "-" + RANGE.end + ".partial.json";
+  if (fs.existsSync(partial)) fs.unlinkSync(partial);
+  const saved = { done: {}, rows: [] };
+  const rows = saved.rows;
   let done = 0;
+  const pending = chunks.slice();
   async function lane() {
-    while (chunks.length) {
-      const [f, t] = chunks.shift();
+    while (pending.length) {
+      const [f, t] = pending.shift();
       const logs = [];
-      // One endpoint limits eth_getLogs to 500 blocks, so fetch each chunk in halves.
-      for (let a = f; a <= t; a += 499) {
-        const b = Math.min(t, a + 498);
+      for (let a = f; a <= t; a += STEP) {
+        const b = Math.min(t, a + STEP - 1);
         logs.push(
           ...(await rpc("eth_getLogs", [
             {
               address: [CLASSIC, OPENFOUR],
               fromBlock: "0x" + a.toString(16),
               toBlock: "0x" + b.toString(16),
+              topics: [topics],
             },
           ])),
         );
+        await new Promise((r) => setTimeout(r, 150));
       }
+      const chunkRows = [];
       for (const l of logs) {
         let d = null;
         try {
@@ -237,32 +265,41 @@ async function download() {
           lo = (x) => x.toLowerCase();
         switch (d.name) {
           case "TokenCreate":
-            rows.push([b, i, "c", lo(a.token), lo(a.creator), a.symbol.slice(0, 24), String(a.totalSupply), "classic"]);
+            chunkRows.push([b, i, "c", lo(a.token), lo(a.creator), a.symbol.slice(0, 24), String(a.totalSupply), "classic"]);
             break;
           case "TokenPurchase":
-            rows.push([b, i, "b", lo(a.token), lo(a.account), String(a.amount), String(a.cost + a.fee), "classic"]);
+            chunkRows.push([b, i, "b", lo(a.token), lo(a.account), String(a.amount), String(a.cost + a.fee), "classic"]);
             break;
           case "TokenSale":
-            rows.push([b, i, "s", lo(a.token), lo(a.account), String(a.amount), String(a.cost - a.fee), "classic"]);
+            chunkRows.push([b, i, "s", lo(a.token), lo(a.account), String(a.amount), String(a.cost - a.fee), "classic"]);
             break;
           case "LiquidityAdded":
-            rows.push([b, i, "g", lo(a.base), "", "0", "0", "classic"]);
+            chunkRows.push([b, i, "g", lo(a.base), "", "0", "0", "classic"]);
             break;
           case "TokenCreated":
-            rows.push([b, i, "c", lo(a.token), lo(a.creator), a.symbol.slice(0, 24), String(a.maxSupply), "openfour"]);
+            chunkRows.push([b, i, "c", lo(a.token), lo(a.creator), a.symbol.slice(0, 24), String(a.maxSupply), "openfour"]);
             break;
           case "TradeExecuted":
-            rows.push([b, i, "t", lo(a.token), lo(a.trader), String(a.tokenAmount), String(a.traderQuoteAmount), "openfour", a.isBuy ? 1 : 0, String(a.antiSniperFee), String(a.taxFee), String(a.protocolFee)]);
+            chunkRows.push([b, i, "t", lo(a.token), lo(a.trader), String(a.tokenAmount), String(a.traderQuoteAmount), "openfour", a.isBuy ? 1 : 0, String(a.antiSniperFee), String(a.taxFee), String(a.protocolFee)]);
             break;
           case "MigrateExecuted":
-            rows.push([b, i, "g", lo(a.token), "", "0", "0", "openfour"]);
+            chunkRows.push([b, i, "g", lo(a.token), "", "0", "0", "openfour"]);
             break;
         }
       }
-      if (++done % 50 === 0) console.error("downloaded " + done + " chunks");
+      rows.push(...chunkRows);
+      saved.done[f] = 1;
+      saved.rows = rows;
+      if (++done % 20 === 0) {
+        fs.writeFileSync(partial, JSON.stringify(saved));
+        console.error("downloaded " + done + " / " + chunks.length + " chunks");
+      }
     }
   }
-  await Promise.all([lane(), lane(), lane(), lane()]);
+  await Promise.all([lane(), lane()]);
+  try {
+    fs.unlinkSync(partial);
+  } catch {}
   const timestamps = {};
   for (const b of [RANGE.start, RANGE.end]) {
     const blk = await rpc("eth_getBlockByNumber", ["0x" + b.toString(16), false]);

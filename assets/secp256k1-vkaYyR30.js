@@ -1,0 +1,1 @@
+export{n as secp256k1}from"./OnChain-CjIXMo9Y.js";
